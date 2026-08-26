@@ -4,7 +4,7 @@ Tags: woocommerce, brizy, product gallery, carousel, product images
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -40,6 +40,10 @@ If the GitHub repository is private, define a read-only token in `wp-config.php`
 Do not commit the token to the plugin.
 
 == Changelog ==
+
+= 1.0.1 =
+* Added bundled Plugin Update Checker wiring.
+* Added GitHub release ZIP workflow and verified release asset packaging.
 
 = 1.0.0 =
 * Initial standalone Brizy Product Image Carousel plugin.

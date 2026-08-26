@@ -26,4 +26,17 @@ OK: 18 assertions passed
 JS syntax checks passed.
 ```
 
-Install ZIP built at `/home/byron/projects/brizy-product-image-carousel.zip` with 22 files.
+Updater verification:
+
+```text
+Release asset: brizy-product-image-carousel.zip
+SHA-256: 523e03384043ce54dabeb8ee72f6afa3199e4a66084f88894b9d7b87f2ea2a0c
+ZIP root: brizy-product-image-carousel
+Required files present:
+- brizy-product-image-carousel/brizy-product-image-carousel.php
+- brizy-product-image-carousel/readme.txt
+- brizy-product-image-carousel/vendor/yahnis-elsts/plugin-update-checker/plugin-update-checker.php
+- brizy-product-image-carousel/includes/class-bpic-updater.php
+```
+
+Install ZIP rebuilt at `/home/byron/projects/brizy-product-image-carousel.zip` with the correct top-level plugin folder.
