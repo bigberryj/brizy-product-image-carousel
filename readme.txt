@@ -4,7 +4,7 @@ Tags: woocommerce, brizy, product gallery, carousel, product images
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -40,6 +40,11 @@ If the GitHub repository is private, define a read-only token in `wp-config.php`
 Do not commit the token to the plugin.
 
 == Changelog ==
+
+= 1.0.2 =
+* Improved Brizy category/product-grid detection.
+* Enqueues the frontend enhancer on non-standard Brizy pages when AJAX fallback is enabled.
+* Clears picture/source srcset data during image swaps for better theme/page-builder compatibility.
 
 = 1.0.1 =
 * Added bundled Plugin Update Checker wiring.

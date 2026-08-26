@@ -2,6 +2,12 @@
   position: relative;
 }
 
+.bpic-card a,
+.bpic-card figure,
+.bpic-card picture {
+  position: relative;
+}
+
 .bpic-card img {
   transition: opacity var(--bpic-transition-ms, 260ms) ease, transform var(--bpic-transition-ms, 260ms) ease;
 }

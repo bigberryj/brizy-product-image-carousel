@@ -28,6 +28,54 @@
     }
   }
 
+  function uniqElements(elements) {
+    var seen = [];
+    var result = [];
+    elements.forEach(function (element) {
+      if (element && seen.indexOf(element) === -1) {
+        seen.push(element);
+        result.push(element);
+      }
+    });
+    return result;
+  }
+
+  function safeQueryAll(selector) {
+    try {
+      return Array.prototype.slice.call(document.querySelectorAll(selector));
+    } catch (e) {
+      log('Invalid selector', selector, e);
+      return [];
+    }
+  }
+
+  function findCards() {
+    var selectors = [
+      settings.cardSelector || '',
+      '.brz-woo-product, .brz-woo-products .product, .brz-woo-products__product, .brz-woo-products__item',
+      '[class*="brz-woo"] li, [class*="brz-woo"] [class*="product"]',
+      'ul.products li.product, .products .product, li.product'
+    ].filter(Boolean);
+
+    var cards = [];
+    selectors.forEach(function (selector) {
+      cards = cards.concat(safeQueryAll(selector));
+    });
+
+    safeQueryAll(settings.linkSelector || 'a[href]').forEach(function (link) {
+      var href = link.getAttribute('href') || '';
+      if (!href || !/\/product\//i.test(normalizeUrl(href))) {
+        return;
+      }
+      var card = link.closest('li.product, .product, .brz-woo-product, .brz-woo-products__product, .brz-woo-products__item, [class*="product"], li, article, div');
+      if (card) {
+        cards.push(card);
+      }
+    });
+
+    return uniqElements(cards);
+  }
+
   function findProductForCard(card) {
     var links = card.querySelectorAll(settings.linkSelector || 'a[href]');
     for (var i = 0; i < links.length; i += 1) {
@@ -58,6 +106,12 @@
     img.removeAttribute('srcset');
     img.removeAttribute('sizes');
     img.removeAttribute('loading');
+    if (img.parentNode && String(img.parentNode.nodeName).toLowerCase() === 'picture') {
+      Array.prototype.slice.call(img.parentNode.querySelectorAll('source')).forEach(function (source) {
+        source.removeAttribute('srcset');
+        source.removeAttribute('sizes');
+      });
+    }
     if (typeof alt === 'string' && alt.length > 0) {
       img.setAttribute('alt', alt);
     }
@@ -188,14 +242,7 @@
   }
 
   function init() {
-    var selector = settings.cardSelector || '.product';
-    var cards;
-    try {
-      cards = document.querySelectorAll(selector);
-    } catch (e) {
-      log('Invalid card selector', selector, e);
-      return;
-    }
+    var cards = findCards();
 
     var unresolved = [];
 
@@ -236,7 +283,7 @@
             }
           });
 
-          cards.forEach(function (card) {
+          findCards().forEach(function (card) {
             var product = findProductForCard(card);
             if (product) {
               decorate(card, product);
@@ -250,7 +297,7 @@
         });
     }
 
-    log('Initialized cards:', document.querySelectorAll('.bpic-card').length);
+    log('Scanned cards:', cards.length, 'Decorated:', document.querySelectorAll('.bpic-card').length, 'Unresolved URLs:', unresolved.length);
   }
 
   if (document.readyState === 'loading') {

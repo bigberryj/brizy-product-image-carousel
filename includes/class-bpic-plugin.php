@@ -41,7 +41,7 @@ final class BPIC_Plugin {
             'preload'             => 1,
             'loop'                => 1,
             'ajax_fallback'       => 1,
-            'card_selector'       => '.brz-woo-product, .brz-woo-products .product, ul.products li.product, .products .product',
+            'card_selector'       => '.brz-woo-product, .brz-woo-products .product, .brz-woo-products__product, .brz-woo-products__item, [class*="brz-woo"] li, [class*="brz-woo"] [class*="product"], ul.products li.product, .products .product, li.product',
             'image_selector'      => 'img.wp-post-image, img.attachment-woocommerce_thumbnail, img',
             'link_selector'       => 'a[href]',
             'arrow_color'         => '#ffffff',
@@ -268,7 +268,11 @@ final class BPIC_Plugin {
     }
 
     public function enqueue_frontend_assets(): void {
-        if ( empty( $this->settings['enabled'] ) || ! $this->is_supported_context() ) {
+        if ( empty( $this->settings['enabled'] ) ) {
+            return;
+        }
+
+        if ( ! $this->is_supported_context() && empty( $this->settings['ajax_fallback'] ) ) {
             return;
         }
 

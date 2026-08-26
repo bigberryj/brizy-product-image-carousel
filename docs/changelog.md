@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.2 - 2026-08-26
+
+- Fixed frontend enhancer not loading/decorating some Brizy category/product-grid pages when the module renders outside the main WooCommerce query.
+- Expanded default Brizy/WooCommerce product card selectors.
+- Added fallback card discovery from product links.
+- Cleared parent `<picture><source>` `srcset`/`sizes` values during image swaps so responsive image sources do not override carousel image changes.
+
 ## 1.0.1 - 2026-08-26
 
 - Added bundled Plugin Update Checker wiring for WordPress plugin-page updates from GitHub releases.

@@ -51,6 +51,8 @@ The plugin builds a frontend map of visible WooCommerce products in the current 
 
 If Brizy renders a product grid from its own query, the optional AJAX fallback sends the visible product links back to WordPress, resolves them to product IDs, and returns carousel data only for products that have designated images.
 
+Version 1.0.2 also includes fallback card discovery from product links. This helps when a Brizy layout uses custom wrapper classes instead of standard WooCommerce `li.product` markup.
+
 This avoids hard-patching Brizy internals and keeps failures contained: if markup does not match, the card simply behaves like a normal product thumbnail.
 
 ## Development verification
