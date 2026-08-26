@@ -15,6 +15,7 @@ Standalone WordPress plugin for WooCommerce/Brizy product thumbnail grids.
 - Brizy product grids may lack stable Woo/Brizy wrapper classes; allow repeated product-card pattern detection, but never let a single standalone product-linked image qualify on its own.
 - Preserve the original card image attributes before swapping carousel images and restore them on hover-off; otherwise Brizy/WooCommerce responsive thumbnails can be downgraded permanently in the DOM.
 - Admin media selection must append new carousel images and dedupe by attachment ID; do not replace the whole selected list when the user returns later to add one more image.
+- Admin carousel image list must support drag-to-reorder and move-up/down buttons so users can control the carousel rotation order without removing and re-adding images.
 - Active carousel images should fill the card frame without distortion: use cover/crop behavior, preserve aspect ratio, and apply per-image focal point/zoom controls from product meta.
 - Fade animation should use an overlay crossfade rather than fading the only image out before swapping; preserve original responsive image restoration and per-image framing.
 - Admin framing UI should provide a visual drag/click preview for focal point plus numeric X/Y/zoom controls for precision/fallback.

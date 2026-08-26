@@ -69,6 +69,8 @@ Version 1.0.8 makes the fade animation a true smooth crossfade: the next image f
 
 Version 1.0.9 restores detection for Brizy/WooCommerce product grids that do not expose the expected wrapper classes by recognizing repeated product-card patterns. A one-off standalone image linked to a product is still ignored.
 
+Version 1.0.10 adds drag-to-reorder and move-up/down buttons to the product editor carousel image list. Each image now has a grab-handle for drag-and-drop reordering, plus up/down arrow buttons for fine-grained position control.
+
 This avoids hard-patching Brizy internals and keeps failures contained: if markup does not match, the card simply behaves like a normal product thumbnail.
 
 ## Development verification

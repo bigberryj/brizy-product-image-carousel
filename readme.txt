@@ -4,7 +4,7 @@ Tags: woocommerce, brizy, product gallery, carousel, product images
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.0.9
+Stable tag: 1.0.10
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -40,6 +40,13 @@ If the GitHub repository is private, define a read-only token in `wp-config.php`
 Do not commit the token to the plugin.
 
 == Changelog ==
+
+= 1.0.10 =
+* Adds drag-to-reorder and move-up/down buttons to the product editor carousel image list.
+* Adds a grab-handle to each image for drag-and-drop reordering.
+* Adds up/down arrow buttons for fine-grained position control.
+* Preserves focal point, zoom, and framing controls during reordering.
+* Keeps the v1.0.9 classless product-grid detection and v1.0.8 crossfade animation.
 
 = 1.0.9 =
 * Restores Brizy/WooCommerce product-grid detection for grids that do not expose the expected wrapper classes.

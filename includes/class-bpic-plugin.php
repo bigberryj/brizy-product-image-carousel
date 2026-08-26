@@ -190,7 +190,7 @@ final class BPIC_Plugin {
             <button type="button" class="button" id="bpic-select-images"><?php esc_html_e( 'Select Images', 'brizy-product-image-carousel' ); ?></button>
             <button type="button" class="button-link-delete" id="bpic-clear-images"><?php esc_html_e( 'Clear', 'brizy-product-image-carousel' ); ?></button>
         </p>
-        <p class="description"><?php esc_html_e( 'Tip: drag or click inside each preview to move the focal point. Use Zoom to crop tighter while preserving aspect ratio. Leave empty to disable the hover carousel for this product.', 'brizy-product-image-carousel' ); ?></p>
+        <p class="description"><?php esc_html_e( 'Tip: drag carousel images by the handle to reorder them. Drag or click inside each preview to move the focal point. Use Zoom to crop tighter while preserving aspect ratio. Leave empty to disable the hover carousel for this product.', 'brizy-product-image-carousel' ); ?></p>
         <?php
     }
 
@@ -205,7 +205,7 @@ final class BPIC_Plugin {
             return '';
         }
         return sprintf(
-            '<span class="bpic-admin-thumb" data-id="%1$d" data-focal-x="%4$d" data-focal-y="%5$d" data-zoom="%6$d"><span class="bpic-admin-thumb-preview" role="button" tabindex="0" aria-label="%10$s"><img src="%2$s" alt="" /><span class="bpic-focal-dot" aria-hidden="true"></span></span><button type="button" class="bpic-remove-image" aria-label="%3$s">&times;</button><span class="bpic-frame-controls"><label>%7$s <input type="number" min="0" max="100" step="1" class="bpic-frame-input bpic-frame-input-number" data-frame="x" name="bpic_carousel_frames[%1$d][x]" value="%4$d" /></label><label>%8$s <input type="number" min="0" max="100" step="1" class="bpic-frame-input bpic-frame-input-number" data-frame="y" name="bpic_carousel_frames[%1$d][y]" value="%5$d" /></label><label class="bpic-zoom-row">%9$s <input type="range" min="100" max="300" step="5" class="bpic-frame-input bpic-frame-input-range" data-frame="zoom" value="%6$d" /><input type="number" min="100" max="300" step="5" class="bpic-frame-input bpic-frame-input-number" data-frame="zoom" name="bpic_carousel_frames[%1$d][zoom]" value="%6$d" /></label></span></span>',
+            '<span class="bpic-admin-thumb" data-id="%1$d" data-focal-x="%4$d" data-focal-y="%5$d" data-zoom="%6$d"><span class="bpic-admin-thumb-toolbar"><button type="button" class="button-link bpic-sort-handle" aria-label="%11$s" title="%11$s">↕</button><button type="button" class="button-link bpic-move-image" data-direction="up" aria-label="%12$s" title="%12$s">↑</button><button type="button" class="button-link bpic-move-image" data-direction="down" aria-label="%13$s" title="%13$s">↓</button></span><span class="bpic-admin-thumb-preview" role="button" tabindex="0" aria-label="%10$s"><img src="%2$s" alt="" /><span class="bpic-focal-dot" aria-hidden="true"></span></span><button type="button" class="bpic-remove-image" aria-label="%3$s">&times;</button><span class="bpic-frame-controls"><label>%7$s <input type="number" min="0" max="100" step="1" class="bpic-frame-input bpic-frame-input-number" data-frame="x" name="bpic_carousel_frames[%1$d][x]" value="%4$d" /></label><label>%8$s <input type="number" min="0" max="100" step="1" class="bpic-frame-input bpic-frame-input-number" data-frame="y" name="bpic_carousel_frames[%1$d][y]" value="%5$d" /></label><label class="bpic-zoom-row">%9$s <input type="range" min="100" max="300" step="5" class="bpic-frame-input bpic-frame-input-range" data-frame="zoom" value="%6$d" /><input type="number" min="100" max="300" step="5" class="bpic-frame-input bpic-frame-input-number" data-frame="zoom" name="bpic_carousel_frames[%1$d][zoom]" value="%6$d" /></label></span></span>',
             $image_id,
             esc_url( $src ),
             esc_attr__( 'Remove image', 'brizy-product-image-carousel' ),
@@ -215,7 +215,10 @@ final class BPIC_Plugin {
             esc_html__( 'X', 'brizy-product-image-carousel' ),
             esc_html__( 'Y', 'brizy-product-image-carousel' ),
             esc_html__( 'Zoom', 'brizy-product-image-carousel' ),
-            esc_attr__( 'Drag to choose carousel image focal point', 'brizy-product-image-carousel' )
+            esc_attr__( 'Drag to choose carousel image focal point', 'brizy-product-image-carousel' ),
+            esc_attr__( 'Drag to reorder carousel image', 'brizy-product-image-carousel' ),
+            esc_attr__( 'Move carousel image up', 'brizy-product-image-carousel' ),
+            esc_attr__( 'Move carousel image down', 'brizy-product-image-carousel' )
         );
     }
 
@@ -338,7 +341,7 @@ final class BPIC_Plugin {
 
         wp_enqueue_media();
         wp_enqueue_style( 'bpic-admin', BPIC_PLUGIN_URL . 'assets/css/admin.css', array(), BPIC_VERSION );
-        wp_enqueue_script( 'bpic-admin', BPIC_PLUGIN_URL . 'assets/js/admin.js', array( 'jquery' ), BPIC_VERSION, true );
+        wp_enqueue_script( 'bpic-admin', BPIC_PLUGIN_URL . 'assets/js/admin.js', array( 'jquery', 'jquery-ui-sortable' ), BPIC_VERSION, true );
         wp_localize_script(
             'bpic-admin',
             'BPIC_ADMIN',
@@ -350,6 +353,9 @@ final class BPIC_Plugin {
                 'focalYLabel' => __( 'Y', 'brizy-product-image-carousel' ),
                 'zoomLabel'   => __( 'Zoom', 'brizy-product-image-carousel' ),
                 'dragLabel'   => __( 'Drag to choose carousel image focal point', 'brizy-product-image-carousel' ),
+                'sortLabel'   => __( 'Drag to reorder carousel image', 'brizy-product-image-carousel' ),
+                'moveUpLabel' => __( 'Move carousel image up', 'brizy-product-image-carousel' ),
+                'moveDownLabel' => __( 'Move carousel image down', 'brizy-product-image-carousel' ),
             )
         );
     }

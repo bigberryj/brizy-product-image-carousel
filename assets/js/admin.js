@@ -17,6 +17,7 @@
     var src = (sizes.medium && sizes.medium.url) || (sizes.thumbnail && sizes.thumbnail.url) || attachment.url;
     var id = parseInt(attachment.id, 10);
     return '<span class="bpic-admin-thumb" data-id="' + attachment.id + '">' +
+      '<span class="bpic-admin-thumb-toolbar"><button type="button" class="button-link bpic-sort-handle" aria-label="' + (BPIC_ADMIN.sortLabel || '') + '" title="' + (BPIC_ADMIN.sortLabel || '') + '">↕</button><button type="button" class="button-link bpic-move-image" data-direction="up" aria-label="' + (BPIC_ADMIN.moveUpLabel || '') + '" title="' + (BPIC_ADMIN.moveUpLabel || '') + '">↑</button><button type="button" class="button-link bpic-move-image" data-direction="down" aria-label="' + (BPIC_ADMIN.moveDownLabel || '') + '" title="' + (BPIC_ADMIN.moveDownLabel || '') + '">↓</button></span>' +
       '<span class="bpic-admin-thumb-preview" role="button" tabindex="0" aria-label="' + (BPIC_ADMIN.dragLabel || '') + '"><img src="' + src + '" alt="" /><span class="bpic-focal-dot" aria-hidden="true"></span></span>' +
       '<button type="button" class="bpic-remove-image" aria-label="' + BPIC_ADMIN.removeLabel + '">&times;</button>' +
       '<span class="bpic-frame-controls">' +
@@ -117,6 +118,31 @@
     });
   }
 
+  function refreshOrderControls() {
+    var $thumbs = $('#bpic-admin-gallery .bpic-admin-thumb');
+    $thumbs.find('.bpic-move-image').prop('disabled', false).removeClass('disabled');
+    $thumbs.first().find('.bpic-move-image[data-direction="up"]').prop('disabled', true).addClass('disabled');
+    $thumbs.last().find('.bpic-move-image[data-direction="down"]').prop('disabled', true).addClass('disabled');
+  }
+
+  function initSortable() {
+    var $gallery = $('#bpic-admin-gallery');
+    if (!$gallery.sortable) {
+      return;
+    }
+    $gallery.sortable({
+      items: '.bpic-admin-thumb',
+      handle: '.bpic-sort-handle',
+      placeholder: 'bpic-admin-thumb bpic-admin-thumb-placeholder',
+      forcePlaceholderSize: true,
+      tolerance: 'pointer',
+      update: function () {
+        syncIds();
+        refreshOrderControls();
+      }
+    });
+  }
+
   $(function () {
     var frame;
 
@@ -148,6 +174,7 @@
           refreshPreview($(this));
         });
         syncIds();
+        refreshOrderControls();
       });
 
       frame.open();
@@ -157,12 +184,31 @@
       event.preventDefault();
       $('#bpic-admin-gallery').empty();
       syncIds();
+      refreshOrderControls();
     });
 
     $('#bpic-admin-gallery').on('click', '.bpic-remove-image', function (event) {
       event.preventDefault();
       $(this).closest('.bpic-admin-thumb').remove();
       syncIds();
+      refreshOrderControls();
+    });
+
+    $('#bpic-admin-gallery').on('click', '.bpic-move-image', function (event) {
+      event.preventDefault();
+      var $button = $(this);
+      if ($button.prop('disabled')) {
+        return;
+      }
+      var $thumb = $button.closest('.bpic-admin-thumb');
+      if ($button.attr('data-direction') === 'up') {
+        $thumb.prev('.bpic-admin-thumb').before($thumb);
+      } else {
+        $thumb.next('.bpic-admin-thumb').after($thumb);
+      }
+      syncIds();
+      refreshOrderControls();
+      $thumb.find('.bpic-sort-handle').trigger('focus');
     });
 
     $('#bpic-admin-gallery').on('input change', '.bpic-frame-input', function () {
@@ -172,6 +218,8 @@
     $('#bpic-admin-gallery .bpic-admin-thumb').each(function () {
       refreshPreview($(this));
     });
+    initSortable();
+    refreshOrderControls();
     bindDragPreview();
   });
 })(jQuery);

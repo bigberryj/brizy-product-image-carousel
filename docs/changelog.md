@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.10 - 2026-08-26
+
+- Adds drag-to-reorder and move-up/down buttons to the product editor carousel image list.
+- Adds a grab-handle to each image for drag-and-drop reordering.
+- Adds up/down arrow buttons for fine-grained position control.
+- Preserves focal point, zoom, and framing controls during reordering.
+- Keeps the v1.0.9 classless product-grid detection and v1.0.8 crossfade animation.
+
 ## 1.0.9 - 2026-08-26
 
 - Restored Brizy/WooCommerce product-grid detection for grids that do not expose the expected wrapper classes.
