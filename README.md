@@ -9,6 +9,7 @@ Standalone WordPress/WooCommerce plugin that enhances product thumbnail grids â€
 - Starts rotating only when the visitor hovers/focuses the product image.
 - Shows previous/next arrows only while hovering/focusing the product card.
 - Adds plugin settings for timing, animation, selectors, contexts, preload, loop, AJAX fallback, and arrow styling.
+- Adds per-image framing controls for carousel images: focal X, focal Y, and zoom.
 
 ## Requirements
 
@@ -23,6 +24,7 @@ Standalone WordPress/WooCommerce plugin that enhances product thumbnail grids â€
 2. Activate **Brizy Product Image Carousel** in WordPress Admin â†’ Plugins.
 3. Go to Settings â†’ Brizy Product Carousel and adjust timing/animation if needed.
 4. Edit a WooCommerce product and use the **Brizy Carousel Images** box to choose the images that should rotate on hover.
+5. Adjust each carousel image's focal X/Y and zoom controls if it needs a custom crop inside the product card frame.
 
 ## Settings
 
@@ -55,7 +57,9 @@ Version 1.0.2 also includes fallback card discovery from product links. This hel
 
 Version 1.0.3 fixes the hover lifecycle and image quality path: auto-rotation starts from the decorated card hover, carousel images use the full designated image URL when available, and the original responsive Brizy/WooCommerce image attributes are restored on hover-off.
 
-Version 1.0.4 keeps portrait/vertical carousel images from skewing by using `object-fit: contain` while the carousel is active. It also fixes the product editor media picker so selected images append to the existing list; you can add one image now and add more later without losing the first.
+Version 1.0.4 fixed the product editor media picker so selected images append to the existing list; you can add one image now and add more later without losing the first.
+
+Version 1.0.5 changes portrait/vertical handling to fill the card frame without distortion: carousel images use cover/crop behavior, and each designated image can set focal X, focal Y, and zoom in the product editor.
 
 This avoids hard-patching Brizy internals and keeps failures contained: if markup does not match, the card simply behaves like a normal product thumbnail.
 

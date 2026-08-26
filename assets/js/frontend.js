@@ -118,6 +118,31 @@
     img.src = src;
   }
 
+  function clampNumber(value, min, max, fallback) {
+    value = parseInt(value, 10);
+    if (isNaN(value) || value < min || value > max) {
+      return fallback;
+    }
+    return value;
+  }
+
+  function applyFrame(img, image) {
+    var x = clampNumber(image.x, 0, 100, 50);
+    var y = clampNumber(image.y, 0, 100, 50);
+    var zoom = clampNumber(image.zoom, 100, 300, 100);
+    img.style.objectFit = 'cover';
+    img.style.objectPosition = x + '% ' + y + '%';
+    img.style.transform = 'scale(' + (zoom / 100) + ')';
+    img.style.transformOrigin = x + '% ' + y + '%';
+  }
+
+  function findImageFrame(img) {
+    if (img.parentNode && String(img.parentNode.nodeName).toLowerCase() === 'picture') {
+      return img.parentNode;
+    }
+    return img.parentElement || null;
+  }
+
   function getCarouselSrc(image) {
     return image.full || image.src || '';
   }
@@ -141,6 +166,10 @@
       sizes: img.getAttribute('sizes'),
       loading: img.getAttribute('loading'),
       alt: img.getAttribute('alt') || '',
+      inlineObjectFit: img.style.objectFit,
+      inlineObjectPosition: img.style.objectPosition,
+      inlineTransform: img.style.transform,
+      inlineTransformOrigin: img.style.transformOrigin,
       sources: sources
     };
   }
@@ -167,6 +196,10 @@
     restoreAttr(img, 'sizes', original.sizes);
     restoreAttr(img, 'loading', original.loading);
     restoreAttr(img, 'alt', original.alt);
+    img.style.objectFit = original.inlineObjectFit;
+    img.style.objectPosition = original.inlineObjectPosition;
+    img.style.transform = original.inlineTransform;
+    img.style.transformOrigin = original.inlineTransformOrigin;
 
     if (original.src) {
       img.setAttribute('src', original.src);
@@ -186,6 +219,10 @@
 
     card.dataset.bpicReady = '1';
     card.classList.add('bpic-card', 'bpic-animation-' + (settings.animation || 'fade'));
+    var frame = findImageFrame(img);
+    if (frame) {
+      frame.classList.add('bpic-image-frame');
+    }
 
     var originalImage = snapshotOriginalImage(img);
     var defaultAlt = originalImage.alt;
@@ -229,6 +266,7 @@
 
       img.classList.add('bpic-switching');
       window.setTimeout(function () {
+        applyFrame(img, image);
         setImage(img, getCarouselSrc(image), image.alt || defaultAlt);
         window.setTimeout(function () {
           img.classList.remove('bpic-switching');

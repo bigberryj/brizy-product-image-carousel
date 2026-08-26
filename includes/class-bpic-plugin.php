@@ -169,35 +169,49 @@ final class BPIC_Plugin {
     /** @param WP_Post|object $post */
     public function render_product_meta_box( $post ): void {
         $post_id = isset( $post->ID ) ? (int) $post->ID : 0;
-        $ids     = self::sanitize_image_ids( get_post_meta( $post_id, BPIC_META_KEY, true ) );
+        $items   = self::sanitize_carousel_items( get_post_meta( $post_id, BPIC_META_KEY, true ) );
+        $ids     = array_map(
+            static function ( array $item ): int {
+                return (int) $item['id'];
+            },
+            $items
+        );
 
         wp_nonce_field( 'bpic_save_carousel_images', 'bpic_carousel_nonce' );
         ?>
         <p><?php esc_html_e( 'Choose the images that rotate on hover in Brizy/WooCommerce product grids. The product featured image remains the default display image.', 'brizy-product-image-carousel' ); ?></p>
         <input type="hidden" id="bpic-carousel-image-ids" name="bpic_carousel_image_ids" value="<?php echo esc_attr( implode( ',', $ids ) ); ?>" />
         <div class="bpic-admin-gallery" id="bpic-admin-gallery">
-            <?php foreach ( $ids as $image_id ) : ?>
-                <?php echo self::admin_thumbnail_html( $image_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+            <?php foreach ( $items as $item ) : ?>
+                <?php echo self::admin_thumbnail_html( $item ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
             <?php endforeach; ?>
         </div>
         <p class="bpic-admin-actions">
             <button type="button" class="button" id="bpic-select-images"><?php esc_html_e( 'Select Images', 'brizy-product-image-carousel' ); ?></button>
             <button type="button" class="button-link-delete" id="bpic-clear-images"><?php esc_html_e( 'Clear', 'brizy-product-image-carousel' ); ?></button>
         </p>
-        <p class="description"><?php esc_html_e( 'Tip: drag to reorder after selecting in the media modal. Leave empty to disable the hover carousel for this product.', 'brizy-product-image-carousel' ); ?></p>
+        <p class="description"><?php esc_html_e( 'Tip: X/Y choose the crop focal point and Zoom enlarges the image while preserving aspect ratio. Leave empty to disable the hover carousel for this product.', 'brizy-product-image-carousel' ); ?></p>
         <?php
     }
 
-    private static function admin_thumbnail_html( int $image_id ): string {
+    /** @param array{id:int,x:int,y:int,zoom:int} $item */
+    private static function admin_thumbnail_html( array $item ): string {
+        $image_id = (int) $item['id'];
         $src = wp_get_attachment_image_url( $image_id, 'thumbnail' );
         if ( ! $src ) {
             return '';
         }
         return sprintf(
-            '<span class="bpic-admin-thumb" data-id="%d"><img src="%s" alt="" /><button type="button" class="bpic-remove-image" aria-label="%s">&times;</button></span>',
+            '<span class="bpic-admin-thumb" data-id="%1$d" data-focal-x="%4$d" data-focal-y="%5$d" data-zoom="%6$d"><span class="bpic-admin-thumb-preview"><img src="%2$s" alt="" /></span><button type="button" class="bpic-remove-image" aria-label="%3$s">&times;</button><span class="bpic-frame-controls"><label>%7$s <input type="number" min="0" max="100" step="1" class="bpic-frame-input" data-frame="x" name="bpic_carousel_frames[%1$d][x]" value="%4$d" /></label><label>%8$s <input type="number" min="0" max="100" step="1" class="bpic-frame-input" data-frame="y" name="bpic_carousel_frames[%1$d][y]" value="%5$d" /></label><label>%9$s <input type="number" min="100" max="300" step="5" class="bpic-frame-input" data-frame="zoom" name="bpic_carousel_frames[%1$d][zoom]" value="%6$d" /></label></span></span>',
             $image_id,
             esc_url( $src ),
-            esc_attr__( 'Remove image', 'brizy-product-image-carousel' )
+            esc_attr__( 'Remove image', 'brizy-product-image-carousel' ),
+            (int) $item['x'],
+            (int) $item['y'],
+            (int) $item['zoom'],
+            esc_html__( 'X', 'brizy-product-image-carousel' ),
+            esc_html__( 'Y', 'brizy-product-image-carousel' ),
+            esc_html__( 'Zoom', 'brizy-product-image-carousel' )
         );
     }
 
@@ -214,14 +228,79 @@ final class BPIC_Plugin {
         }
 
         $raw = isset( $_POST['bpic_carousel_image_ids'] ) ? sanitize_text_field( wp_unslash( $_POST['bpic_carousel_image_ids'] ) ) : '';
-        $ids = self::sanitize_image_ids( $raw );
+        $ids    = self::sanitize_image_ids( $raw );
+        $frames = isset( $_POST['bpic_carousel_frames'] ) && is_array( $_POST['bpic_carousel_frames'] ) ? wp_unslash( $_POST['bpic_carousel_frames'] ) : array();
+        $items  = self::sanitize_carousel_items_from_ids( $ids, is_array( $frames ) ? $frames : array() );
 
-        if ( empty( $ids ) ) {
+        if ( empty( $items ) ) {
             delete_post_meta( $post_id, BPIC_META_KEY );
             return;
         }
 
-        update_post_meta( $post_id, BPIC_META_KEY, $ids );
+        update_post_meta( $post_id, BPIC_META_KEY, $items );
+    }
+
+    /** @param mixed $raw @return array<int,array{id:int,x:int,y:int,zoom:int}> */
+    public static function sanitize_carousel_items( $raw ): array {
+        if ( is_string( $raw ) ) {
+            return self::sanitize_carousel_items_from_ids( self::sanitize_image_ids( $raw ), array() );
+        }
+        if ( ! is_array( $raw ) ) {
+            return array();
+        }
+
+        $items = array();
+        foreach ( $raw as $key => $value ) {
+            if ( is_array( $value ) ) {
+                $id = isset( $value['id'] ) ? (int) $value['id'] : (int) $key;
+                if ( $id <= 0 || isset( $items[ $id ] ) ) {
+                    continue;
+                }
+                $items[ $id ] = array(
+                    'id'   => $id,
+                    'x'    => self::sanitize_frame_number( $value['x'] ?? 50, 0, 100, 50 ),
+                    'y'    => self::sanitize_frame_number( $value['y'] ?? 50, 0, 100, 50 ),
+                    'zoom' => self::sanitize_frame_number( $value['zoom'] ?? 100, 100, 300, 100 ),
+                );
+                continue;
+            }
+
+            $id = (int) $value;
+            if ( $id > 0 && ! isset( $items[ $id ] ) ) {
+                $items[ $id ] = array( 'id' => $id, 'x' => 50, 'y' => 50, 'zoom' => 100 );
+            }
+        }
+
+        return array_values( $items );
+    }
+
+    /** @param int[] $ids @param array<mixed> $frames @return array<int,array{id:int,x:int,y:int,zoom:int}> */
+    public static function sanitize_carousel_items_from_ids( array $ids, array $frames ): array {
+        $items = array();
+        foreach ( $ids as $id ) {
+            $id    = (int) $id;
+            $frame = isset( $frames[ $id ] ) && is_array( $frames[ $id ] ) ? $frames[ $id ] : array();
+            if ( $id <= 0 || isset( $items[ $id ] ) ) {
+                continue;
+            }
+            $items[ $id ] = array(
+                'id'   => $id,
+                'x'    => self::sanitize_frame_number( $frame['x'] ?? 50, 0, 100, 50 ),
+                'y'    => self::sanitize_frame_number( $frame['y'] ?? 50, 0, 100, 50 ),
+                'zoom' => self::sanitize_frame_number( $frame['zoom'] ?? 100, 100, 300, 100 ),
+            );
+        }
+
+        return array_values( $items );
+    }
+
+    /** @param mixed $value */
+    private static function sanitize_frame_number( $value, int $min, int $max, int $fallback ): int {
+        $value = (int) $value;
+        if ( $value < $min || $value > $max ) {
+            return $fallback;
+        }
+        return $value;
     }
 
     /** @param mixed $raw @return int[] */
@@ -263,6 +342,9 @@ final class BPIC_Plugin {
                 'title'       => __( 'Select carousel images', 'brizy-product-image-carousel' ),
                 'button'      => __( 'Use selected images', 'brizy-product-image-carousel' ),
                 'removeLabel' => __( 'Remove image', 'brizy-product-image-carousel' ),
+                'focalXLabel' => __( 'X', 'brizy-product-image-carousel' ),
+                'focalYLabel' => __( 'Y', 'brizy-product-image-carousel' ),
+                'zoomLabel'   => __( 'Zoom', 'brizy-product-image-carousel' ),
             )
         );
     }
@@ -371,8 +453,8 @@ final class BPIC_Plugin {
 
     /** @return array<string,mixed>|null */
     public function build_product_entry( int $product_id ): ?array {
-        $carousel_ids = self::sanitize_image_ids( get_post_meta( $product_id, BPIC_META_KEY, true ) );
-        if ( empty( $carousel_ids ) ) {
+        $carousel_items = self::sanitize_carousel_items( get_post_meta( $product_id, BPIC_META_KEY, true ) );
+        if ( empty( $carousel_items ) ) {
             return null;
         }
 
@@ -385,7 +467,8 @@ final class BPIC_Plugin {
         $default_url = $default_id > 0 ? wp_get_attachment_image_url( $default_id, 'woocommerce_thumbnail' ) : '';
         $images      = array();
 
-        foreach ( $carousel_ids as $image_id ) {
+        foreach ( $carousel_items as $item ) {
+            $image_id = (int) $item['id'];
             $url = wp_get_attachment_image_url( $image_id, 'woocommerce_thumbnail' );
             if ( ! $url ) {
                 continue;
@@ -396,6 +479,9 @@ final class BPIC_Plugin {
                 'src' => esc_url_raw( $url ),
                 'full' => esc_url_raw( $full ? $full : $url ),
                 'alt' => sanitize_text_field( get_post_meta( $image_id, '_wp_attachment_image_alt', true ) ),
+                'x'   => (int) $item['x'],
+                'y'   => (int) $item['y'],
+                'zoom' => (int) $item['zoom'],
             );
         }
 

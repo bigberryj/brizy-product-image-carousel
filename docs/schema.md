@@ -25,7 +25,16 @@ No custom database tables are created.
 
 | Stored on | Type | Notes |
 |---|---|---|
-| WooCommerce `product` posts | `int[]` | Ordered list of designated attachment IDs for hover carousel. Positive integers only; duplicates removed. |
+| WooCommerce `product` posts | `array<int,array{id:int,x:int,y:int,zoom:int}>` | Ordered list of designated attachment IDs and per-image framing values. `x`/`y` are focal percentages from 0–100. `zoom` is 100–300 percent. Existing legacy `int[]` values are still read and normalized to centered defaults. |
+
+Example normalized value:
+
+```php
+array(
+    array( 'id' => 123, 'x' => 50, 'y' => 50, 'zoom' => 100 ),
+    array( 'id' => 456, 'x' => 35, 'y' => 60, 'zoom' => 140 ),
+)
+```
 
 ## Relationships
 
@@ -47,7 +56,7 @@ erDiagram
     BPIC_PRODUCT_META {
         bigint post_id FK
         string meta_key "_bpic_carousel_image_ids"
-        int_array meta_value "ordered attachment IDs"
+        array meta_value "ordered attachment IDs plus x/y/zoom framing"
     }
 ```
 

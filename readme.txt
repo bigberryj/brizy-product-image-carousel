@@ -4,7 +4,7 @@ Tags: woocommerce, brizy, product gallery, carousel, product images
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -40,6 +40,12 @@ If the GitHub repository is private, define a read-only token in `wp-config.php`
 Do not commit the token to the plugin.
 
 == Changelog ==
+
+= 1.0.5 =
+* Adds per-carousel-image focal point controls in the product editor.
+* Adds per-carousel-image zoom controls for better centered crops.
+* Changes active carousel images to fill the card frame with centered/cropped cover behaviour while preserving aspect ratio.
+* Keeps backward compatibility with existing saved attachment ID lists.
 
 = 1.0.4 =
 * Preserves image aspect ratio during active carousel display to avoid skewed portrait/vertical images.

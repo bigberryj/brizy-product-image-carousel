@@ -13,7 +13,8 @@ Standalone WordPress plugin for WooCommerce/Brizy product thumbnail grids.
 - Brizy/theme markup varies; frontend JS must discover cards from selectors and product links, not rely only on `li.product`.
 - Preserve the original card image attributes before swapping carousel images and restore them on hover-off; otherwise Brizy/WooCommerce responsive thumbnails can be downgraded permanently in the DOM.
 - Admin media selection must append new carousel images and dedupe by attachment ID; do not replace the whole selected list when the user returns later to add one more image.
-- Active carousel images should preserve aspect ratio for portrait/vertical uploads; avoid CSS that stretches designated images to the card box.
+- Active carousel images should fill the card frame without distortion: use cover/crop behavior, preserve aspect ratio, and apply per-image focal point/zoom controls from product meta.
+- Product meta can be old-style `int[]` or new-style item arrays `{id,x,y,zoom}`; keep backward compatibility with existing saved products.
 - Keep settings sanitisation strict: literal `1` for booleans, whitelists for contexts/animation, bounded integers for timing, positive IDs for images.
 - Keep GitHub updater versions in lockstep: plugin header `Version`, `BPIC_VERSION`, stub `BPIC_VERSION`, and `readme.txt` `Stable tag`.
 - Never hardcode GitHub updater tokens. Use `BPIC_GITHUB_ACCESS_TOKEN` in `wp-config.php` or server env only.

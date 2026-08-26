@@ -1,23 +1,50 @@
 .bpic-admin-gallery {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 8px;
   margin: 10px 0;
 }
 
 .bpic-admin-thumb {
   position: relative;
-  display: inline-flex;
-  width: 64px;
-  height: 64px;
+  display: block;
+  padding: 8px;
   border: 1px solid #ccd0d4;
   background: #fff;
+}
+
+.bpic-admin-thumb-preview {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: #f0f0f1;
+  border: 1px solid #dcdcde;
 }
 
 .bpic-admin-thumb img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 120ms ease, object-position 120ms ease;
+}
+
+.bpic-frame-controls {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+  font-size: 11px;
+}
+
+.bpic-frame-controls label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.bpic-frame-controls input {
+  width: 64px;
 }
 
 .bpic-remove-image {

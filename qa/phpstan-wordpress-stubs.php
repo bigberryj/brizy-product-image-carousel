@@ -5,7 +5,7 @@ declare(strict_types=1);
 
 if ( ! function_exists( 'trailingslashit' ) ) { function trailingslashit( $s ) { return rtrim( (string) $s, '/\\' ) . '/'; } }
 if ( ! defined( 'ABSPATH' ) ) { define( 'ABSPATH', __DIR__ . '/' ); }
-if ( ! defined( 'BPIC_VERSION' ) ) { define( 'BPIC_VERSION', '1.0.4' ); }
+if ( ! defined( 'BPIC_VERSION' ) ) { define( 'BPIC_VERSION', '1.0.5' ); }
 if ( ! defined( 'BPIC_PLUGIN_FILE' ) ) { define( 'BPIC_PLUGIN_FILE', __DIR__ . '/../brizy-product-image-carousel.php' ); }
 if ( ! defined( 'BPIC_PLUGIN_DIR' ) ) { define( 'BPIC_PLUGIN_DIR', trailingslashit( dirname( __DIR__ ) ) ); }
 if ( ! defined( 'BPIC_PLUGIN_URL' ) ) { define( 'BPIC_PLUGIN_URL', 'https://example.test/wp-content/plugins/brizy-product-image-carousel/' ); }

@@ -57,9 +57,43 @@ assert_same( 'rgba(1, 2, 3, 0.4)', $settings['arrow_background'], 'rgba arrow ba
 
 assert_same( array( 4, 7, 9 ), BPIC_Plugin::sanitize_image_ids( '4, -3, 0, 7, 7 9 nope' ), 'image IDs are positive, numeric and unique' );
 assert_same( array(), BPIC_Plugin::sanitize_image_ids( (object) array( 'id' => 1 ) ), 'non-array/non-string image IDs return empty array' );
+assert_same(
+    array(
+        array( 'id' => 4, 'x' => 50, 'y' => 50, 'zoom' => 100 ),
+        array( 'id' => 7, 'x' => 25, 'y' => 75, 'zoom' => 150 ),
+    ),
+    BPIC_Plugin::sanitize_carousel_items(
+        array(
+            4,
+            array( 'id' => 7, 'x' => 25, 'y' => 75, 'zoom' => 150 ),
+            array( 'id' => 7, 'x' => 90, 'y' => 90, 'zoom' => 300 ),
+            array( 'id' => -2, 'x' => 50 ),
+        )
+    ),
+    'carousel item sanitizer supports legacy IDs and per-image crop data'
+);
+assert_same(
+    array(
+        array( 'id' => 5, 'x' => 10, 'y' => 90, 'zoom' => 125 ),
+        array( 'id' => 6, 'x' => 50, 'y' => 50, 'zoom' => 100 ),
+    ),
+    BPIC_Plugin::sanitize_carousel_items_from_ids(
+        array( 5, 6 ),
+        array(
+            5 => array( 'x' => 10, 'y' => 90, 'zoom' => 125 ),
+            6 => array( 'x' => -10, 'y' => 999, 'zoom' => 20 ),
+        )
+    ),
+    'carousel frame inputs are bounded with safe defaults'
+);
 
 bpic_reset_state();
-$GLOBALS['__wp_post_meta'][12][BPIC_META_KEY] = array( 22, 23, 0, 22 );
+$GLOBALS['__wp_post_meta'][12][BPIC_META_KEY] = array(
+    array( 'id' => 22, 'x' => 30, 'y' => 70, 'zoom' => 140 ),
+    23,
+    0,
+    22,
+);
 $GLOBALS['__wp_post_meta'][22]['_wp_attachment_image_alt'] = 'Back view';
 $GLOBALS['__wp_post_meta'][23]['_wp_attachment_image_alt'] = 'Side view';
 $GLOBALS['__wp_images'][90]['woocommerce_thumbnail'] = 'https://example.test/uploads/default.jpg';
@@ -73,6 +107,9 @@ assert_same( 12, $entry['id'], 'product entry keeps product ID' );
 assert_same( 'https://example.test/uploads/default.jpg', $entry['defaultSrc'], 'featured image is default display image' );
 assert_same( 2, count( $entry['images'] ), 'only designated valid images are used for carousel' );
 assert_same( 'Back view', $entry['images'][0]['alt'], 'attachment alt text is included' );
+assert_same( 30, $entry['images'][0]['x'], 'per-image focal x is included' );
+assert_same( 70, $entry['images'][0]['y'], 'per-image focal y is included' );
+assert_same( 140, $entry['images'][0]['zoom'], 'per-image zoom is included' );
 
 bpic_reset_state();
 $GLOBALS['__wp_post_meta'][12][BPIC_META_KEY] = array();
@@ -82,9 +119,20 @@ assert_same( null, BPIC_Plugin::get_instance()->build_product_entry( 12 ), 'prod
 bpic_reset_state();
 $_POST['bpic_carousel_nonce'] = 'valid';
 $_POST['bpic_carousel_image_ids'] = '5,5,6,-9,0';
+$_POST['bpic_carousel_frames'] = array(
+    5 => array( 'x' => '20', 'y' => '80', 'zoom' => '175' ),
+    6 => array( 'x' => '999', 'y' => '-1', 'zoom' => '20' ),
+);
 $post = (object) array( 'ID' => 44 );
 BPIC_Plugin::get_instance()->save_product_meta( 44, $post );
-assert_same( array( 5, 6 ), $GLOBALS['__wp_post_meta'][44][BPIC_META_KEY], 'save sanitizes designated IDs' );
+assert_same(
+    array(
+        array( 'id' => 5, 'x' => 20, 'y' => 80, 'zoom' => 175 ),
+        array( 'id' => 6, 'x' => 50, 'y' => 50, 'zoom' => 100 ),
+    ),
+    $GLOBALS['__wp_post_meta'][44][BPIC_META_KEY],
+    'save sanitizes designated IDs and frame settings'
+);
 
 bpic_reset_state();
 $_POST['bpic_carousel_nonce'] = 'invalid';

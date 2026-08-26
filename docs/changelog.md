@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.5 - 2026-08-26
+
+- Added per-image framing controls to the product editor meta box: focal X, focal Y, and zoom.
+- Changed active carousel image display from `contain` to `cover` so vertical images fill the product card frame without distortion.
+- Applies each image's focal point and zoom on the frontend using `object-position`, `transform`, and `transform-origin`.
+- Keeps backward compatibility with previously saved `_bpic_carousel_image_ids` values that were plain attachment ID arrays.
+
 ## 1.0.4 - 2026-08-26
 
 - Added active-carousel `object-fit: contain` styling so portrait/vertical designated images keep their original aspect ratio instead of stretching to the product-card image box.
