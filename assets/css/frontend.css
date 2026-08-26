@@ -9,6 +9,7 @@
 }
 
 .bpic-image-frame {
+  position: relative;
   display: block;
   overflow: hidden;
 }
@@ -21,8 +22,19 @@
   object-fit: cover !important;
 }
 
-.bpic-animation-fade img.bpic-switching {
+.bpic-crossfade-image {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 2;
+  width: 100% !important;
+  height: 100% !important;
   opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--bpic-transition-ms, 260ms) ease-in-out, transform var(--bpic-transition-ms, 260ms) ease;
+}
+
+.bpic-crossfade-image.bpic-crossfade-visible {
+  opacity: 1;
 }
 
 .bpic-animation-slide img.bpic-switching {
@@ -81,6 +93,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .bpic-card img,
+  .bpic-crossfade-image,
   .bpic-arrow {
     transition: none !important;
   }

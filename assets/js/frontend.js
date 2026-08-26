@@ -164,9 +164,22 @@
 
   function findImageFrame(img) {
     if (img.parentNode && String(img.parentNode.nodeName).toLowerCase() === 'picture') {
-      return img.parentNode;
+      return img.parentNode.parentElement || img.parentNode;
     }
     return img.parentElement || null;
+  }
+
+  function makeCrossfadeImage(img) {
+    var overlay = document.createElement('img');
+    overlay.className = 'bpic-crossfade-image';
+    overlay.setAttribute('aria-hidden', 'true');
+    overlay.alt = '';
+    overlay.decoding = 'async';
+    overlay.loading = 'eager';
+    if (img.className) {
+      overlay.className += ' ' + img.className;
+    }
+    return overlay;
   }
 
   function getCarouselSrc(image) {
@@ -175,6 +188,7 @@
 
   function snapshotOriginalImage(img) {
     var sources = [];
+    var computed = window.getComputedStyle ? window.getComputedStyle(img) : null;
     if (img.parentNode && String(img.parentNode.nodeName).toLowerCase() === 'picture') {
       Array.prototype.slice.call(img.parentNode.querySelectorAll('source')).forEach(function (source) {
         sources.push({
@@ -196,6 +210,10 @@
       inlineObjectPosition: img.style.objectPosition,
       inlineTransform: img.style.transform,
       inlineTransformOrigin: img.style.transformOrigin,
+      computedObjectFit: computed ? computed.objectFit : '',
+      computedObjectPosition: computed ? computed.objectPosition : '',
+      computedTransform: computed ? computed.transform : '',
+      computedTransformOrigin: computed ? computed.transformOrigin : '',
       sources: sources
     };
   }
@@ -249,12 +267,17 @@
     if (frame) {
       frame.classList.add('bpic-image-frame');
     }
+    var crossfadeImage = settings.animation === 'fade' ? makeCrossfadeImage(img) : null;
+    if (frame && crossfadeImage) {
+      frame.appendChild(crossfadeImage);
+    }
 
     var originalImage = snapshotOriginalImage(img);
     var defaultAlt = originalImage.alt;
     var index = -1;
     var timer = null;
     var active = false;
+    var transitionSeq = 0;
 
     var prev = document.createElement('button');
     prev.type = 'button';
@@ -289,6 +312,25 @@
       }
       index = newIndex;
       var image = product.images[index];
+
+      if (settings.animation === 'fade' && crossfadeImage) {
+        transitionSeq += 1;
+        var showSeq = transitionSeq;
+        applyFrame(crossfadeImage, image);
+        setImage(crossfadeImage, getCarouselSrc(image), image.alt || defaultAlt);
+        crossfadeImage.classList.remove('bpic-crossfade-visible');
+        crossfadeImage.offsetHeight;
+        crossfadeImage.classList.add('bpic-crossfade-visible');
+        window.setTimeout(function () {
+          if (showSeq !== transitionSeq) {
+            return;
+          }
+          applyFrame(img, image);
+          setImage(img, getCarouselSrc(image), image.alt || defaultAlt);
+          crossfadeImage.classList.remove('bpic-crossfade-visible');
+        }, Math.max(0, Math.min(2000, parseInt(settings.transitionMs, 10) || 0)));
+        return;
+      }
 
       img.classList.add('bpic-switching');
       window.setTimeout(function () {
@@ -326,6 +368,27 @@
       timer = null;
       card.classList.remove('bpic-active');
       index = -1;
+      if (settings.animation === 'fade' && crossfadeImage) {
+        transitionSeq += 1;
+        var stopSeq = transitionSeq;
+        crossfadeImage.style.objectFit = originalImage.inlineObjectFit || originalImage.computedObjectFit || '';
+        crossfadeImage.style.objectPosition = originalImage.inlineObjectPosition || originalImage.computedObjectPosition || '';
+        crossfadeImage.style.transform = originalImage.inlineTransform || ('none' === originalImage.computedTransform ? '' : originalImage.computedTransform);
+        crossfadeImage.style.transformOrigin = originalImage.inlineTransformOrigin || originalImage.computedTransformOrigin || '';
+        setImage(crossfadeImage, originalImage.currentSrc || originalImage.src, defaultAlt);
+        crossfadeImage.classList.remove('bpic-crossfade-visible');
+        crossfadeImage.offsetHeight;
+        crossfadeImage.classList.add('bpic-crossfade-visible');
+        window.setTimeout(function () {
+          if (stopSeq !== transitionSeq) {
+            return;
+          }
+          restoreImage(img, originalImage);
+          crossfadeImage.classList.remove('bpic-crossfade-visible');
+        }, Math.max(0, Math.min(2000, parseInt(settings.transitionMs, 10) || 0)));
+        return;
+      }
+
       img.classList.add('bpic-switching');
       window.setTimeout(function () {
         restoreImage(img, originalImage);

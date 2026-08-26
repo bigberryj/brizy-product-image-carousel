@@ -65,6 +65,8 @@ Version 1.0.6 adds a visual crop-position editor: drag or click inside each imag
 
 Version 1.0.7 tightens frontend targeting so the carousel decorates WooCommerce/Brizy product-grid cards only. Standalone page images linked to product URLs are ignored.
 
+Version 1.0.8 makes the fade animation a true smooth crossfade: the next image fades over the current image before the real card image is swapped behind it. For a softer effect, set **Transition duration** around 400–600ms.
+
 This avoids hard-patching Brizy internals and keeps failures contained: if markup does not match, the card simply behaves like a normal product thumbnail.
 
 ## Development verification

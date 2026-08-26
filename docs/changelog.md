@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.8 - 2026-08-26
+
+- Replaced same-image opacity fade swapping with an overlay crossfade for smoother carousel transitions.
+- Keeps the outgoing image visible while the incoming carousel image fades in, then commits the real image behind the overlay.
+- Preserves responsive picture/source restoration and per-image focal/zoom framing during crossfades.
+- Guards overlapping transitions with a sequence token so rapid arrow clicks cannot commit stale images out of order.
+
 ## 1.0.7 - 2026-08-26
 
 - Restricted frontend decoration to likely WooCommerce/Brizy product-grid cards.

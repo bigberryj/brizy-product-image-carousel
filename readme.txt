@@ -4,7 +4,7 @@ Tags: woocommerce, brizy, product gallery, carousel, product images
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.0.7
+Stable tag: 1.0.8
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -40,6 +40,11 @@ If the GitHub repository is private, define a read-only token in `wp-config.php`
 Do not commit the token to the plugin.
 
 == Changelog ==
+
+= 1.0.8 =
+* Replaces same-image fade swapping with a smoother overlay crossfade.
+* Keeps the outgoing image visible while the incoming carousel image fades in.
+* Preserves responsive picture/source restoration and per-image focal/zoom framing during crossfades.
 
 = 1.0.7 =
 * Restricts frontend decoration to likely WooCommerce/Brizy product-grid cards.
