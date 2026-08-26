@@ -4,7 +4,7 @@ Tags: woocommerce, brizy, product gallery, carousel, product images
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -40,6 +40,11 @@ If the GitHub repository is private, define a read-only token in `wp-config.php`
 Do not commit the token to the plugin.
 
 == Changelog ==
+
+= 1.0.4 =
+* Preserves image aspect ratio during active carousel display to avoid skewed portrait/vertical images.
+* Fixes the product editor image picker so new selections append instead of replacing existing carousel images.
+* Allows adding one carousel image now and returning later to add more.
 
 = 1.0.3 =
 * Fixed auto-rotation starting too narrowly by binding hover to the decorated product card.

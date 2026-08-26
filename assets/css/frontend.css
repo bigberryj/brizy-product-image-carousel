@@ -12,6 +12,10 @@
   transition: opacity var(--bpic-transition-ms, 260ms) ease, transform var(--bpic-transition-ms, 260ms) ease;
 }
 
+.bpic-card.bpic-active img {
+  object-fit: contain !important;
+}
+
 .bpic-animation-fade img.bpic-switching {
   opacity: 0;
 }

@@ -21,6 +21,10 @@
       '</span>';
   }
 
+  function hasThumb(id) {
+    return $('#bpic-admin-gallery .bpic-admin-thumb[data-id="' + id + '"]').length > 0;
+  }
+
   $(function () {
     var frame;
 
@@ -36,15 +40,18 @@
         title: BPIC_ADMIN.title,
         button: { text: BPIC_ADMIN.button },
         library: { type: 'image' },
-        multiple: true
+        multiple: 'add'
       });
 
       frame.on('select', function () {
         var html = '';
         frame.state().get('selection').each(function (attachment) {
-          html += thumbHtml(attachment.toJSON());
+          var item = attachment.toJSON();
+          if (item.id && !hasThumb(item.id)) {
+            html += thumbHtml(item);
+          }
         });
-        $('#bpic-admin-gallery').html(html);
+        $('#bpic-admin-gallery').append(html);
         syncIds();
       });
 

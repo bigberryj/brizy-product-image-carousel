@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.4 - 2026-08-26
+
+- Added active-carousel `object-fit: contain` styling so portrait/vertical designated images keep their original aspect ratio instead of stretching to the product-card image box.
+- Changed the admin media picker to use additive multi-select mode.
+- Fixed product editor image selection to append newly selected image IDs and skip duplicates instead of replacing the existing carousel image list.
+
 ## 1.0.3 - 2026-08-26
 
 - Fixed hover auto-rotation not starting when the pointer entered a Brizy card wrapper instead of the inner `<img>` node.

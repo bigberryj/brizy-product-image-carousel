@@ -55,6 +55,8 @@ Version 1.0.2 also includes fallback card discovery from product links. This hel
 
 Version 1.0.3 fixes the hover lifecycle and image quality path: auto-rotation starts from the decorated card hover, carousel images use the full designated image URL when available, and the original responsive Brizy/WooCommerce image attributes are restored on hover-off.
 
+Version 1.0.4 keeps portrait/vertical carousel images from skewing by using `object-fit: contain` while the carousel is active. It also fixes the product editor media picker so selected images append to the existing list; you can add one image now and add more later without losing the first.
+
 This avoids hard-patching Brizy internals and keeps failures contained: if markup does not match, the card simply behaves like a normal product thumbnail.
 
 ## Development verification
