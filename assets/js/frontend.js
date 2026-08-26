@@ -1,0 +1,261 @@
+(function () {
+  'use strict';
+
+  var data = window.BPIC_DATA || { settings: {}, products: {} };
+  var settings = data.settings || {};
+  var products = data.products || {};
+  var byUrl = {};
+
+  Object.keys(products).forEach(function (id) {
+    var entry = products[id];
+    if (entry && entry.url) {
+      byUrl[normalizeUrl(entry.url)] = entry;
+    }
+  });
+
+  function log() {
+    if (settings.debug && window.console) {
+      console.log.apply(console, ['[BPIC]'].concat(Array.prototype.slice.call(arguments)));
+    }
+  }
+
+  function normalizeUrl(url) {
+    try {
+      var parsed = new URL(url, window.location.href);
+      return parsed.origin + parsed.pathname.replace(/\/$/, '');
+    } catch (e) {
+      return String(url || '').replace(/\/$/, '');
+    }
+  }
+
+  function findProductForCard(card) {
+    var links = card.querySelectorAll(settings.linkSelector || 'a[href]');
+    for (var i = 0; i < links.length; i += 1) {
+      var href = links[i].getAttribute('href');
+      var product = byUrl[normalizeUrl(href)];
+      if (product) {
+        return product;
+      }
+    }
+    return null;
+  }
+
+  function firstProductUrlForCard(card) {
+    var links = card.querySelectorAll(settings.linkSelector || 'a[href]');
+    for (var i = 0; i < links.length; i += 1) {
+      var href = links[i].getAttribute('href');
+      if (href) {
+        return href;
+      }
+    }
+    return '';
+  }
+
+  function setImage(img, src, alt) {
+    if (!src) {
+      return;
+    }
+    img.removeAttribute('srcset');
+    img.removeAttribute('sizes');
+    img.removeAttribute('loading');
+    if (typeof alt === 'string' && alt.length > 0) {
+      img.setAttribute('alt', alt);
+    }
+    img.src = src;
+  }
+
+  function decorate(card, product) {
+    if (card.dataset.bpicReady === '1') {
+      return;
+    }
+
+    var img = card.querySelector(settings.imageSelector || 'img');
+    if (!img || !product.images || product.images.length === 0) {
+      return;
+    }
+
+    card.dataset.bpicReady = '1';
+    card.classList.add('bpic-card', 'bpic-animation-' + (settings.animation || 'fade'));
+
+    var defaultSrc = product.defaultSrc || img.currentSrc || img.src;
+    var defaultAlt = img.getAttribute('alt') || '';
+    var index = -1;
+    var timer = null;
+    var active = false;
+
+    var prev = document.createElement('button');
+    prev.type = 'button';
+    prev.className = 'bpic-arrow bpic-arrow-prev';
+    prev.setAttribute('aria-label', 'Previous product image');
+    prev.innerHTML = '&#8249;';
+
+    var next = document.createElement('button');
+    next.type = 'button';
+    next.className = 'bpic-arrow bpic-arrow-next';
+    next.setAttribute('aria-label', 'Next product image');
+    next.innerHTML = '&#8250;';
+
+    card.appendChild(prev);
+    card.appendChild(next);
+
+    if (settings.preload) {
+      product.images.forEach(function (image) {
+        var preload = new Image();
+        preload.src = image.src;
+      });
+    }
+
+    function show(newIndex) {
+      if (!product.images.length) {
+        return;
+      }
+      if (settings.loop === false) {
+        newIndex = Math.max(0, Math.min(product.images.length - 1, newIndex));
+      } else {
+        newIndex = (newIndex + product.images.length) % product.images.length;
+      }
+      index = newIndex;
+      var image = product.images[index];
+
+      img.classList.add('bpic-switching');
+      window.setTimeout(function () {
+        setImage(img, image.src, image.alt || defaultAlt);
+        window.setTimeout(function () {
+          img.classList.remove('bpic-switching');
+        }, 20);
+      }, settings.animation === 'none' ? 0 : Math.max(0, Math.min(2000, parseInt(settings.transitionMs, 10) || 0)) / 2);
+    }
+
+    function schedule() {
+      clearInterval(timer);
+      timer = window.setInterval(function () {
+        if (!active) {
+          return;
+        }
+        show(index + 1);
+      }, Math.max(600, parseInt(settings.intervalMs, 10) || 1800));
+    }
+
+    function start() {
+      if (active) {
+        return;
+      }
+      active = true;
+      card.classList.add('bpic-active');
+      show(index < 0 ? 0 : index + 1);
+      schedule();
+    }
+
+    function stop() {
+      active = false;
+      clearInterval(timer);
+      timer = null;
+      card.classList.remove('bpic-active');
+      index = -1;
+      img.classList.add('bpic-switching');
+      window.setTimeout(function () {
+        setImage(img, defaultSrc, defaultAlt);
+        window.setTimeout(function () {
+          img.classList.remove('bpic-switching');
+        }, 20);
+      }, settings.animation === 'none' ? 0 : Math.max(0, Math.min(2000, parseInt(settings.transitionMs, 10) || 0)) / 2);
+    }
+
+    img.addEventListener('mouseenter', start);
+    card.addEventListener('mouseleave', stop);
+    img.addEventListener('focus', start);
+    card.addEventListener('focusout', function (event) {
+      if (!card.contains(event.relatedTarget)) {
+        stop();
+      }
+    });
+
+    prev.addEventListener('click', function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      active = true;
+      show(index - 1);
+      schedule();
+    });
+
+    next.addEventListener('click', function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      active = true;
+      show(index + 1);
+      schedule();
+    });
+  }
+
+  function init() {
+    var selector = settings.cardSelector || '.product';
+    var cards;
+    try {
+      cards = document.querySelectorAll(selector);
+    } catch (e) {
+      log('Invalid card selector', selector, e);
+      return;
+    }
+
+    var unresolved = [];
+
+    cards.forEach(function (card) {
+      var product = findProductForCard(card);
+      if (product) {
+        decorate(card, product);
+        return;
+      }
+
+      var href = firstProductUrlForCard(card);
+      if (href) {
+        unresolved.push(href);
+      }
+    });
+
+    if (unresolved.length && data.ajax && data.ajax.url && window.fetch) {
+      var body = new URLSearchParams();
+      body.append('action', data.ajax.action || 'bpic_resolve_products');
+      body.append('nonce', data.ajax.nonce || '');
+      Array.from(new Set(unresolved)).slice(0, 60).forEach(function (href) {
+        body.append('urls[]', href);
+      });
+
+      window.fetch(data.ajax.url, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+        body: body.toString()
+      })
+        .then(function (response) { return response.ok ? response.json() : null; })
+        .then(function (payload) {
+          var resolved = payload && payload.success && payload.data ? payload.data.products || {} : {};
+          Object.keys(resolved).forEach(function (id) {
+            products[id] = resolved[id];
+            if (resolved[id].url) {
+              byUrl[normalizeUrl(resolved[id].url)] = resolved[id];
+            }
+          });
+
+          cards.forEach(function (card) {
+            var product = findProductForCard(card);
+            if (product) {
+              decorate(card, product);
+            }
+          });
+
+          log('AJAX resolved products:', Object.keys(resolved).length);
+        })
+        .catch(function (error) {
+          log('AJAX fallback failed', error);
+        });
+    }
+
+    log('Initialized cards:', document.querySelectorAll('.bpic-card').length);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();

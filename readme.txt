@@ -1,0 +1,49 @@
+=== Brizy Product Image Carousel ===
+Contributors: bigberryj
+Tags: woocommerce, brizy, product gallery, carousel, product images
+Requires at least: 6.0
+Tested up to: 6.8
+Requires PHP: 7.4
+Stable tag: 1.0.0
+License: MIT
+License URI: https://opensource.org/licenses/MIT
+
+Adds hover-only carousel behaviour to WooCommerce product thumbnails in Brizy/category product grids using product-specific designated images.
+
+== Description ==
+
+Brizy Product Image Carousel enhances WooCommerce product thumbnail grids, including Brizy WooCommerce Products/category layouts.
+
+The normal WooCommerce featured image remains the default thumbnail. The carousel uses only images designated in each product editor. Rotation starts only when hovering/focusing a product image/card, and previous/next arrows appear only while hovering/focusing.
+
+Global settings are available under Settings > Brizy Product Carousel for animation, timing, contexts, preload, loop, selectors, arrow styling, AJAX fallback, and debug logging.
+
+== Installation ==
+
+1. Upload the plugin folder to `/wp-content/plugins/brizy-product-image-carousel` or install the ZIP from Plugins > Add New > Upload Plugin.
+2. Activate the plugin through the WordPress Plugins screen.
+3. Edit WooCommerce products and choose images in the Brizy Carousel Images meta box.
+4. Adjust Settings > Brizy Product Carousel if needed.
+
+Important: the first updater-enabled release must be installed manually. Future releases published on GitHub can be installed from the WordPress Plugins update screen.
+
+== GitHub Updates ==
+
+This plugin uses Plugin Update Checker to read releases from:
+
+https://github.com/bigberryj/brizy-product-image-carousel
+
+If the GitHub repository is private, define a read-only token in `wp-config.php` or the server environment:
+
+`BPIC_GITHUB_ACCESS_TOKEN`
+
+Do not commit the token to the plugin.
+
+== Changelog ==
+
+= 1.0.0 =
+* Initial standalone Brizy Product Image Carousel plugin.
+* Added WooCommerce product editor meta box for designated hover carousel images.
+* Added frontend hover-only carousel enhancement for product thumbnail grids.
+* Added Settings > Brizy Product Carousel.
+* Added GitHub update support via Plugin Update Checker.

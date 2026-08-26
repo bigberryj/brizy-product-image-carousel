@@ -1,0 +1,72 @@
+.bpic-card {
+  position: relative;
+}
+
+.bpic-card img {
+  transition: opacity var(--bpic-transition-ms, 260ms) ease, transform var(--bpic-transition-ms, 260ms) ease;
+}
+
+.bpic-animation-fade img.bpic-switching {
+  opacity: 0;
+}
+
+.bpic-animation-slide img.bpic-switching {
+  opacity: 0;
+  transform: translateX(8px);
+}
+
+.bpic-animation-none img.bpic-switching {
+  transition: none;
+}
+
+.bpic-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--bpic-arrow-bg, rgba(17, 24, 39, 0.72));
+  color: var(--bpic-arrow-color, #fff);
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-50%) scale(0.96);
+  transition: opacity 160ms ease, transform 160ms ease, background-color 160ms ease;
+}
+
+.bpic-arrow:hover,
+.bpic-arrow:focus-visible {
+  background: rgba(17, 24, 39, 0.88);
+  outline: 2px solid rgba(255, 255, 255, 0.8);
+  outline-offset: 2px;
+}
+
+.bpic-arrow-prev {
+  left: 10px;
+}
+
+.bpic-arrow-next {
+  right: 10px;
+}
+
+.bpic-card:hover .bpic-arrow,
+.bpic-card:focus-within .bpic-arrow,
+.bpic-card.bpic-active .bpic-arrow {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(-50%) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bpic-card img,
+  .bpic-arrow {
+    transition: none !important;
+  }
+}

@@ -1,0 +1,10 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+tools/vendor/
+tools/bin/
+node_modules/
+*.log
+.phpunit.result.cache
+.hermes/

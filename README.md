@@ -1,0 +1,63 @@
+# Brizy Product Image Carousel
+
+Standalone WordPress/WooCommerce plugin that enhances product thumbnail grids — including Brizy WooCommerce Products/category layouts — with a hover-only image carousel.
+
+## What it does
+
+- Keeps the WooCommerce featured image as the normal/default product thumbnail.
+- Uses only the product-specific images designated in the product editor for the hover carousel.
+- Starts rotating only when the visitor hovers/focuses the product image.
+- Shows previous/next arrows only while hovering/focusing the product card.
+- Adds plugin settings for timing, animation, selectors, contexts, preload, loop, AJAX fallback, and arrow styling.
+
+## Requirements
+
+- WordPress 6.0+
+- PHP 7.4+
+- WooCommerce 7.0+
+- Brizy is optional but this plugin is designed for Brizy's WooCommerce product grids.
+
+## Installation
+
+1. Copy this folder to `wp-content/plugins/brizy-product-image-carousel`.
+2. Activate **Brizy Product Image Carousel** in WordPress Admin → Plugins.
+3. Go to Settings → Brizy Product Carousel and adjust timing/animation if needed.
+4. Edit a WooCommerce product and use the **Brizy Carousel Images** box to choose the images that should rotate on hover.
+
+## Settings
+
+- **Enable carousel**: master switch.
+- **Active contexts**: shop, product category, product tag, search, or singular pages with embedded product grids.
+- **Rotation timing**: delay between hover image changes.
+- **Transition duration**: fade/slide speed.
+- **Animation**: fade, slide, or none.
+- **Preload designated images**: smoother hover at the cost of extra image requests.
+- **Loop carousel images**: wraps previous/next and auto-advance.
+- **AJAX fallback**: resolves Brizy-rendered cards by product URL when Brizy's module is not using the main WooCommerce query.
+- **Arrow styling**: icon color and button background.
+- **Advanced selectors**: escape hatch if Brizy changes markup or a theme uses custom product-card selectors.
+
+## GitHub updates
+
+The plugin includes Plugin Update Checker and is wired to `https://github.com/bigberryj/brizy-product-image-carousel`.
+
+The first updater-enabled ZIP still has to be installed manually from WordPress Admin → Plugins → Add New → Upload Plugin. After that, future GitHub releases can appear in the normal WordPress Plugins update screen.
+
+If the repository is private, add a read-only GitHub token to `wp-config.php` or the server environment as `BPIC_GITHUB_ACCESS_TOKEN`. Do not put the token in the plugin files.
+
+## How matching works
+
+The plugin builds a frontend map of visible WooCommerce products in the current query. JavaScript scans configured product-card selectors, finds product links inside each card, matches those URLs to the product map, and decorates only cards that have designated carousel images.
+
+If Brizy renders a product grid from its own query, the optional AJAX fallback sends the visible product links back to WordPress, resolves them to product IDs, and returns carousel data only for products that have designated images.
+
+This avoids hard-patching Brizy internals and keeps failures contained: if markup does not match, the card simply behaves like a normal product thumbnail.
+
+## Development verification
+
+```bash
+php qa/lint.php
+php tests/run-tests.php
+node --check assets/js/frontend.js
+node --check assets/js/admin.js
+```

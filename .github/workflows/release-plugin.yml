@@ -1,0 +1,60 @@
+name: Release WordPress Plugin
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to attach the ZIP to, for example v1.0.0
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Build plugin ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          SLUG="brizy-product-image-carousel"
+          BUILD_DIR="build/${SLUG}"
+          rm -rf build "${SLUG}.zip"
+          mkdir -p "${BUILD_DIR}"
+          rsync -av \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='.hermes/' \
+            --exclude='build/' \
+            --exclude='node_modules/' \
+            --exclude='tools/' \
+            --exclude='.env' \
+            --exclude='.env.*' \
+            ./ "${BUILD_DIR}/"
+          cd build
+          zip -r "../${SLUG}.zip" "${SLUG}"
+          cd ..
+          python3 - <<'PY'
+          import zipfile
+          z = 'brizy-product-image-carousel.zip'
+          with zipfile.ZipFile(z) as f:
+              roots = sorted({name.split('/')[0] for name in f.namelist() if name.strip('/')})
+              assert roots == ['brizy-product-image-carousel'], roots
+              assert 'brizy-product-image-carousel/brizy-product-image-carousel.php' in f.namelist()
+              assert 'brizy-product-image-carousel/vendor/yahnis-elsts/plugin-update-checker/plugin-update-checker.php' in f.namelist()
+              assert 'brizy-product-image-carousel/readme.txt' in f.namelist()
+          print('ZIP structure verified')
+          PY
+
+      - name: Upload ZIP to GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ github.event.release.tag_name || inputs.tag }}
+        run: gh release upload "$TAG_NAME" brizy-product-image-carousel.zip --clobber

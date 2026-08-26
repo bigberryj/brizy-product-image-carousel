@@ -1,0 +1,17 @@
+{
+  "name": "bigberryj/brizy-product-image-carousel",
+  "description": "Development tooling for the Brizy Product Image Carousel WordPress plugin.",
+  "type": "project",
+  "license": "MIT",
+  "scripts": {
+    "lint": "php qa/lint.php",
+    "test": "php tests/run-tests.php",
+    "qa": [
+      "@lint",
+      "@test"
+    ]
+  },
+  "require": {
+    "yahnis-elsts/plugin-update-checker": "^5.6"
+  }
+}
