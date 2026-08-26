@@ -49,11 +49,72 @@
     }
   }
 
+  function isProductHref(href) {
+    if (!href) {
+      return false;
+    }
+    var normalized = normalizeUrl(href);
+    return !!byUrl[normalized] || /\/product\//i.test(normalized);
+  }
+
+  function productLinksIn(element) {
+    if (!element || !element.querySelectorAll) {
+      return [];
+    }
+    return Array.prototype.slice.call(element.querySelectorAll(settings.linkSelector || 'a[href]')).filter(function (link) {
+      return isProductHref(link.getAttribute('href') || '') && !!link.querySelector(settings.imageSelector || 'img');
+    });
+  }
+
+  function distinctProductHrefCount(links) {
+    var urls = [];
+    links.forEach(function (link) {
+      var normalized = normalizeUrl(link.getAttribute('href') || '');
+      if (normalized && urls.indexOf(normalized) === -1) {
+        urls.push(normalized);
+      }
+    });
+    return urls.length;
+  }
+
+  function hasRepeatedProductCardContext(element) {
+    var node = element;
+    var depth = 0;
+    while (node && node !== document.body && depth < 7) {
+      if (distinctProductHrefCount(productLinksIn(node)) >= 2) {
+        return true;
+      }
+      node = node.parentElement;
+      depth += 1;
+    }
+    return false;
+  }
+
+  function findRepeatedProductCard(link) {
+    var node = link.parentElement;
+    var candidate = null;
+    var depth = 0;
+
+    while (node && node !== document.body && depth < 7) {
+      var links = productLinksIn(node);
+      if (distinctProductHrefCount(links) >= 2) {
+        return candidate;
+      }
+      if (links.length === 1 && node.querySelector(settings.imageSelector || 'img')) {
+        candidate = node;
+      }
+      node = node.parentElement;
+      depth += 1;
+    }
+
+    return null;
+  }
+
   function isProductGridContext(element) {
     if (!element || !element.closest) {
       return false;
     }
-    return !!element.closest('ul.products, .products, .woocommerce ul.products, .brz-woo-products, .brz-woo-products__grid, [class*="brz-woo-products"], [class*="brz-woo"]');
+    return !!element.closest('ul.products, .products, .woocommerce ul.products, .brz-woo-products, .brz-woo-products__grid, [class*="brz-woo-products"], [class*="brz-woo"]') || hasRepeatedProductCardContext(element);
   }
 
   function isLikelyProductCard(card) {
@@ -87,13 +148,16 @@
 
     safeQueryAll(settings.linkSelector || 'a[href]').forEach(function (link) {
       var href = link.getAttribute('href') || '';
-      if (!href || !/\/product\//i.test(normalizeUrl(href))) {
+      if (!isProductHref(href)) {
         return;
       }
       if (!isProductGridContext(link)) {
         return;
       }
       var card = link.closest('li.product, .product, .brz-woo-product, .brz-woo-products__product, .brz-woo-products__item, [class*="brz-woo"] [class*="product"], ul.products li, .products li, .products article, .products div');
+      if (!card) {
+        card = findRepeatedProductCard(link);
+      }
       if (card) {
         cards.push(card);
       }

@@ -4,7 +4,7 @@
  * Plugin URI: https://github.com/bigberryj/brizy-product-image-carousel
  * Update URI: https://github.com/bigberryj/brizy-product-image-carousel
  * Description: Adds hover carousel behaviour to WooCommerce product thumbnails in Brizy/WooCommerce product grids using product-specific designated images.
- * Version: 1.0.8
+ * Version: 1.0.9
  * Author: J5 Agent for GeekShop
  * Author URI: https://geekshop.ca
  * License: MIT
@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! defined( 'BPIC_VERSION' ) ) {
-    define( 'BPIC_VERSION', '1.0.8' );
+    define( 'BPIC_VERSION', '1.0.9' );
 }
 if ( ! defined( 'BPIC_PLUGIN_FILE' ) ) {
     define( 'BPIC_PLUGIN_FILE', __FILE__ );

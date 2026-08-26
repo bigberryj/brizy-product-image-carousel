@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.9 - 2026-08-26
+
+- Restored Brizy/WooCommerce product-grid detection for grids that do not expose the expected wrapper classes.
+- Added repeated product-card pattern detection: containers with multiple product image links can qualify as product grids even without canonical Woo/Brizy classes.
+- Preserved the v1.0.7 standalone-image protection: a single image linked to a product is still ignored because it has no repeated product-card siblings.
+
 ## 1.0.8 - 2026-08-26
 
 - Replaced same-image opacity fade swapping with an overlay crossfade for smoother carousel transitions.

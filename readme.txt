@@ -4,7 +4,7 @@ Tags: woocommerce, brizy, product gallery, carousel, product images
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.0.8
+Stable tag: 1.0.9
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -40,6 +40,11 @@ If the GitHub repository is private, define a read-only token in `wp-config.php`
 Do not commit the token to the plugin.
 
 == Changelog ==
+
+= 1.0.9 =
+* Restores Brizy/WooCommerce product-grid detection for grids that do not expose the expected wrapper classes.
+* Adds repeated product-card pattern detection while still ignoring one-off standalone product-linked images.
+* Keeps the v1.0.7 standalone-image protection without requiring exact Brizy/Woo grid class names.
 
 = 1.0.8 =
 * Replaces same-image fade swapping with a smoother overlay crossfade.
