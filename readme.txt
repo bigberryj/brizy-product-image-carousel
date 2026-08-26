@@ -4,7 +4,7 @@ Tags: woocommerce, brizy, product gallery, carousel, product images
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -40,6 +40,11 @@ If the GitHub repository is private, define a read-only token in `wp-config.php`
 Do not commit the token to the plugin.
 
 == Changelog ==
+
+= 1.0.3 =
+* Fixed auto-rotation starting too narrowly by binding hover to the decorated product card.
+* Uses full designated image URLs for carousel swaps to avoid blurry hover images.
+* Restores the original image `src`, `srcset`, `sizes`, `loading`, and `<picture><source>` attributes on hover-off.
 
 = 1.0.2 =
 * Improved Brizy category/product-grid detection.

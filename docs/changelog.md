@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.3 - 2026-08-26
+
+- Fixed hover auto-rotation not starting when the pointer entered a Brizy card wrapper instead of the inner `<img>` node.
+- Changed carousel swaps to use each designated image's full-size URL when available instead of the WooCommerce thumbnail URL.
+- Preserved and restored the original Brizy/WooCommerce image attributes on hover-off: `src`, `srcset`, `sizes`, `loading`, `alt`, and parent `<picture><source>` attributes.
+- Ensured manual arrow clicks mark the card as active and restart the rotation timer.
+
 ## 1.0.2 - 2026-08-26
 
 - Fixed frontend enhancer not loading/decorating some Brizy category/product-grid pages when the module renders outside the main WooCommerce query.

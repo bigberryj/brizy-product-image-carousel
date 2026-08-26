@@ -53,6 +53,8 @@ If Brizy renders a product grid from its own query, the optional AJAX fallback s
 
 Version 1.0.2 also includes fallback card discovery from product links. This helps when a Brizy layout uses custom wrapper classes instead of standard WooCommerce `li.product` markup.
 
+Version 1.0.3 fixes the hover lifecycle and image quality path: auto-rotation starts from the decorated card hover, carousel images use the full designated image URL when available, and the original responsive Brizy/WooCommerce image attributes are restored on hover-off.
+
 This avoids hard-patching Brizy internals and keeps failures contained: if markup does not match, the card simply behaves like a normal product thumbnail.
 
 ## Development verification

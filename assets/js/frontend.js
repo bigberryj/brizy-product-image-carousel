@@ -118,6 +118,62 @@
     img.src = src;
   }
 
+  function getCarouselSrc(image) {
+    return image.full || image.src || '';
+  }
+
+  function snapshotOriginalImage(img) {
+    var sources = [];
+    if (img.parentNode && String(img.parentNode.nodeName).toLowerCase() === 'picture') {
+      Array.prototype.slice.call(img.parentNode.querySelectorAll('source')).forEach(function (source) {
+        sources.push({
+          element: source,
+          srcset: source.getAttribute('srcset'),
+          sizes: source.getAttribute('sizes')
+        });
+      });
+    }
+
+    return {
+      src: img.getAttribute('src'),
+      currentSrc: img.currentSrc || img.src,
+      srcset: img.getAttribute('srcset'),
+      sizes: img.getAttribute('sizes'),
+      loading: img.getAttribute('loading'),
+      alt: img.getAttribute('alt') || '',
+      sources: sources
+    };
+  }
+
+  function restoreAttr(element, name, value) {
+    if (value === null || typeof value === 'undefined') {
+      element.removeAttribute(name);
+      return;
+    }
+    element.setAttribute(name, value);
+  }
+
+  function restoreImage(img, original) {
+    if (!original) {
+      return;
+    }
+
+    original.sources.forEach(function (source) {
+      restoreAttr(source.element, 'srcset', source.srcset);
+      restoreAttr(source.element, 'sizes', source.sizes);
+    });
+
+    restoreAttr(img, 'srcset', original.srcset);
+    restoreAttr(img, 'sizes', original.sizes);
+    restoreAttr(img, 'loading', original.loading);
+    restoreAttr(img, 'alt', original.alt);
+
+    if (original.src) {
+      img.setAttribute('src', original.src);
+      img.src = original.currentSrc || original.src;
+    }
+  }
+
   function decorate(card, product) {
     if (card.dataset.bpicReady === '1') {
       return;
@@ -131,8 +187,8 @@
     card.dataset.bpicReady = '1';
     card.classList.add('bpic-card', 'bpic-animation-' + (settings.animation || 'fade'));
 
-    var defaultSrc = product.defaultSrc || img.currentSrc || img.src;
-    var defaultAlt = img.getAttribute('alt') || '';
+    var originalImage = snapshotOriginalImage(img);
+    var defaultAlt = originalImage.alt;
     var index = -1;
     var timer = null;
     var active = false;
@@ -155,7 +211,7 @@
     if (settings.preload) {
       product.images.forEach(function (image) {
         var preload = new Image();
-        preload.src = image.src;
+        preload.src = getCarouselSrc(image);
       });
     }
 
@@ -173,7 +229,7 @@
 
       img.classList.add('bpic-switching');
       window.setTimeout(function () {
-        setImage(img, image.src, image.alt || defaultAlt);
+        setImage(img, getCarouselSrc(image), image.alt || defaultAlt);
         window.setTimeout(function () {
           img.classList.remove('bpic-switching');
         }, 20);
@@ -208,14 +264,14 @@
       index = -1;
       img.classList.add('bpic-switching');
       window.setTimeout(function () {
-        setImage(img, defaultSrc, defaultAlt);
+        restoreImage(img, originalImage);
         window.setTimeout(function () {
           img.classList.remove('bpic-switching');
         }, 20);
       }, settings.animation === 'none' ? 0 : Math.max(0, Math.min(2000, parseInt(settings.transitionMs, 10) || 0)) / 2);
     }
 
-    img.addEventListener('mouseenter', start);
+    card.addEventListener('mouseenter', start);
     card.addEventListener('mouseleave', stop);
     img.addEventListener('focus', start);
     card.addEventListener('focusout', function (event) {
@@ -228,6 +284,7 @@
       event.preventDefault();
       event.stopPropagation();
       active = true;
+      card.classList.add('bpic-active');
       show(index - 1);
       schedule();
     });
@@ -236,9 +293,14 @@
       event.preventDefault();
       event.stopPropagation();
       active = true;
+      card.classList.add('bpic-active');
       show(index + 1);
       schedule();
     });
+
+    if (card.matches && card.matches(':hover')) {
+      start();
+    }
   }
 
   function init() {
