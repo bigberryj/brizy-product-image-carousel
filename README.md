@@ -63,6 +63,8 @@ Version 1.0.5 changes portrait/vertical handling to fill the card frame without 
 
 Version 1.0.6 adds a visual crop-position editor: drag or click inside each image preview to move the focal point, use the zoom slider to crop tighter, and preview the card-frame crop before saving.
 
+Version 1.0.7 tightens frontend targeting so the carousel decorates WooCommerce/Brizy product-grid cards only. Standalone page images linked to product URLs are ignored.
+
 This avoids hard-patching Brizy internals and keeps failures contained: if markup does not match, the card simply behaves like a normal product thumbnail.
 
 ## Development verification

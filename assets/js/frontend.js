@@ -49,6 +49,29 @@
     }
   }
 
+  function isProductGridContext(element) {
+    if (!element || !element.closest) {
+      return false;
+    }
+    return !!element.closest('ul.products, .products, .woocommerce ul.products, .brz-woo-products, .brz-woo-products__grid, [class*="brz-woo-products"], [class*="brz-woo"]');
+  }
+
+  function isLikelyProductCard(card) {
+    if (!card || !card.matches) {
+      return false;
+    }
+    if (card.matches('a, img, picture, source')) {
+      return false;
+    }
+    if (card.matches('li.product, .product, .brz-woo-product, .brz-woo-products__product, .brz-woo-products__item')) {
+      return true;
+    }
+    if (!isProductGridContext(card)) {
+      return false;
+    }
+    return card.matches('li, article, div, [class*="product"]');
+  }
+
   function findCards() {
     var selectors = [
       settings.cardSelector || '',
@@ -59,7 +82,7 @@
 
     var cards = [];
     selectors.forEach(function (selector) {
-      cards = cards.concat(safeQueryAll(selector));
+      cards = cards.concat(safeQueryAll(selector).filter(isLikelyProductCard));
     });
 
     safeQueryAll(settings.linkSelector || 'a[href]').forEach(function (link) {
@@ -67,13 +90,16 @@
       if (!href || !/\/product\//i.test(normalizeUrl(href))) {
         return;
       }
-      var card = link.closest('li.product, .product, .brz-woo-product, .brz-woo-products__product, .brz-woo-products__item, [class*="product"], li, article, div');
+      if (!isProductGridContext(link)) {
+        return;
+      }
+      var card = link.closest('li.product, .product, .brz-woo-product, .brz-woo-products__product, .brz-woo-products__item, [class*="brz-woo"] [class*="product"], ul.products li, .products li, .products article, .products div');
       if (card) {
         cards.push(card);
       }
     });
 
-    return uniqElements(cards);
+    return uniqElements(cards).filter(isLikelyProductCard);
   }
 
   function findProductForCard(card) {

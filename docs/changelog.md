@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.7 - 2026-08-26
+
+- Restricted frontend decoration to likely WooCommerce/Brizy product-grid cards.
+- Stopped standalone linked images from being decorated just because their link points at a product with carousel images.
+- Tightened fallback product-link discovery to require a product-grid context before resolving/decorating a card.
+
 ## 1.0.6 - 2026-08-26
 
 - Added a drag/click visual crop-position preview for each carousel image in the product editor.

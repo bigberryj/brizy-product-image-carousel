@@ -4,7 +4,7 @@ Tags: woocommerce, brizy, product gallery, carousel, product images
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.0.6
+Stable tag: 1.0.7
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -40,6 +40,11 @@ If the GitHub repository is private, define a read-only token in `wp-config.php`
 Do not commit the token to the plugin.
 
 == Changelog ==
+
+= 1.0.7 =
+* Restricts frontend decoration to likely WooCommerce/Brizy product-grid cards.
+* Stops standalone linked images from being treated as product carousel cards.
+* Tightens product-link fallback discovery to require a product-grid context.
 
 = 1.0.6 =
 * Adds a drag/click visual crop-position preview for each carousel image in the product editor.
