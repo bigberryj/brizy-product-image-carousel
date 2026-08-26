@@ -14,15 +14,15 @@
 
   function thumbHtml(attachment) {
     var sizes = attachment.sizes || {};
-    var src = (sizes.thumbnail && sizes.thumbnail.url) || attachment.url;
+    var src = (sizes.medium && sizes.medium.url) || (sizes.thumbnail && sizes.thumbnail.url) || attachment.url;
     var id = parseInt(attachment.id, 10);
     return '<span class="bpic-admin-thumb" data-id="' + attachment.id + '">' +
-      '<span class="bpic-admin-thumb-preview"><img src="' + src + '" alt="" /></span>' +
+      '<span class="bpic-admin-thumb-preview" role="button" tabindex="0" aria-label="' + (BPIC_ADMIN.dragLabel || '') + '"><img src="' + src + '" alt="" /><span class="bpic-focal-dot" aria-hidden="true"></span></span>' +
       '<button type="button" class="bpic-remove-image" aria-label="' + BPIC_ADMIN.removeLabel + '">&times;</button>' +
       '<span class="bpic-frame-controls">' +
-      '<label>' + (BPIC_ADMIN.focalXLabel || 'X') + ' <input type="number" min="0" max="100" step="1" class="bpic-frame-input" data-frame="x" name="bpic_carousel_frames[' + id + '][x]" value="50" /></label>' +
-      '<label>' + (BPIC_ADMIN.focalYLabel || 'Y') + ' <input type="number" min="0" max="100" step="1" class="bpic-frame-input" data-frame="y" name="bpic_carousel_frames[' + id + '][y]" value="50" /></label>' +
-      '<label>' + (BPIC_ADMIN.zoomLabel || 'Zoom') + ' <input type="number" min="100" max="300" step="5" class="bpic-frame-input" data-frame="zoom" name="bpic_carousel_frames[' + id + '][zoom]" value="100" /></label>' +
+      '<label>' + (BPIC_ADMIN.focalXLabel || 'X') + ' <input type="number" min="0" max="100" step="1" class="bpic-frame-input bpic-frame-input-number" data-frame="x" name="bpic_carousel_frames[' + id + '][x]" value="50" /></label>' +
+      '<label>' + (BPIC_ADMIN.focalYLabel || 'Y') + ' <input type="number" min="0" max="100" step="1" class="bpic-frame-input bpic-frame-input-number" data-frame="y" name="bpic_carousel_frames[' + id + '][y]" value="50" /></label>' +
+      '<label class="bpic-zoom-row">' + (BPIC_ADMIN.zoomLabel || 'Zoom') + ' <input type="range" min="100" max="300" step="5" class="bpic-frame-input bpic-frame-input-range" data-frame="zoom" value="100" /><input type="number" min="100" max="300" step="5" class="bpic-frame-input bpic-frame-input-number" data-frame="zoom" name="bpic_carousel_frames[' + id + '][zoom]" value="100" /></label>' +
       '</span>' +
       '</span>';
   }
@@ -49,6 +49,71 @@
       objectPosition: x + '% ' + y + '%',
       transform: 'scale(' + (zoom / 100) + ')',
       transformOrigin: x + '% ' + y + '%'
+    });
+    $thumb.find('.bpic-focal-dot').css({
+      left: x + '%',
+      top: y + '%'
+    });
+    $thumb.find('[data-frame="x"]').val(x);
+    $thumb.find('[data-frame="y"]').val(y);
+    $thumb.find('[data-frame="zoom"]').val(zoom);
+  }
+
+  function setFocalPointFromEvent($preview, event) {
+    var nativeEvent = event.originalEvent || event;
+    var point = nativeEvent.touches && nativeEvent.touches.length ? nativeEvent.touches[0] : nativeEvent;
+    var rect = $preview[0].getBoundingClientRect();
+    var x = clamp(Math.round(((point.clientX - rect.left) / rect.width) * 100), 0, 100, 50);
+    var y = clamp(Math.round(((point.clientY - rect.top) / rect.height) * 100), 0, 100, 50);
+    var $thumb = $preview.closest('.bpic-admin-thumb');
+    $thumb.find('[data-frame="x"]').val(x);
+    $thumb.find('[data-frame="y"]').val(y);
+    refreshPreview($thumb);
+  }
+
+  function bindDragPreview() {
+    var dragging = false;
+    var $activePreview = null;
+
+    $('#bpic-admin-gallery').on('mousedown touchstart', '.bpic-admin-thumb-preview', function (event) {
+      event.preventDefault();
+      dragging = true;
+      $activePreview = $(this);
+      setFocalPointFromEvent($(this), event);
+    });
+
+    $(document).on('mousemove.bpic touchmove.bpic', function (event) {
+      if (!dragging) {
+        return;
+      }
+      event.preventDefault();
+      if ($activePreview && $activePreview.length) {
+        setFocalPointFromEvent($activePreview, event);
+      }
+    });
+
+    $(document).on('mouseup.bpic touchend.bpic touchcancel.bpic', function () {
+      dragging = false;
+      $activePreview = null;
+    });
+
+    $('#bpic-admin-gallery').on('keydown', '.bpic-admin-thumb-preview', function (event) {
+      var keyMap = {
+        ArrowLeft: ['x', -1],
+        ArrowRight: ['x', 1],
+        ArrowUp: ['y', -1],
+        ArrowDown: ['y', 1]
+      };
+      if (!keyMap[event.key]) {
+        return;
+      }
+      event.preventDefault();
+      var $thumb = $(this).closest('.bpic-admin-thumb');
+      var frame = keyMap[event.key][0];
+      var delta = keyMap[event.key][1] * (event.shiftKey ? 10 : 2);
+      var $input = $thumb.find('[data-frame="' + frame + '"]').first();
+      $input.val(clamp(parseInt($input.val(), 10) + delta, 0, 100, 50));
+      refreshPreview($thumb);
     });
   }
 
@@ -107,5 +172,6 @@
     $('#bpic-admin-gallery .bpic-admin-thumb').each(function () {
       refreshPreview($(this));
     });
+    bindDragPreview();
   });
 })(jQuery);

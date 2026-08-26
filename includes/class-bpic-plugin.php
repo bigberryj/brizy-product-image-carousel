@@ -190,19 +190,22 @@ final class BPIC_Plugin {
             <button type="button" class="button" id="bpic-select-images"><?php esc_html_e( 'Select Images', 'brizy-product-image-carousel' ); ?></button>
             <button type="button" class="button-link-delete" id="bpic-clear-images"><?php esc_html_e( 'Clear', 'brizy-product-image-carousel' ); ?></button>
         </p>
-        <p class="description"><?php esc_html_e( 'Tip: X/Y choose the crop focal point and Zoom enlarges the image while preserving aspect ratio. Leave empty to disable the hover carousel for this product.', 'brizy-product-image-carousel' ); ?></p>
+        <p class="description"><?php esc_html_e( 'Tip: drag or click inside each preview to move the focal point. Use Zoom to crop tighter while preserving aspect ratio. Leave empty to disable the hover carousel for this product.', 'brizy-product-image-carousel' ); ?></p>
         <?php
     }
 
     /** @param array{id:int,x:int,y:int,zoom:int} $item */
     private static function admin_thumbnail_html( array $item ): string {
         $image_id = (int) $item['id'];
-        $src = wp_get_attachment_image_url( $image_id, 'thumbnail' );
+        $src = wp_get_attachment_image_url( $image_id, 'medium' );
+        if ( ! $src ) {
+            $src = wp_get_attachment_image_url( $image_id, 'thumbnail' );
+        }
         if ( ! $src ) {
             return '';
         }
         return sprintf(
-            '<span class="bpic-admin-thumb" data-id="%1$d" data-focal-x="%4$d" data-focal-y="%5$d" data-zoom="%6$d"><span class="bpic-admin-thumb-preview"><img src="%2$s" alt="" /></span><button type="button" class="bpic-remove-image" aria-label="%3$s">&times;</button><span class="bpic-frame-controls"><label>%7$s <input type="number" min="0" max="100" step="1" class="bpic-frame-input" data-frame="x" name="bpic_carousel_frames[%1$d][x]" value="%4$d" /></label><label>%8$s <input type="number" min="0" max="100" step="1" class="bpic-frame-input" data-frame="y" name="bpic_carousel_frames[%1$d][y]" value="%5$d" /></label><label>%9$s <input type="number" min="100" max="300" step="5" class="bpic-frame-input" data-frame="zoom" name="bpic_carousel_frames[%1$d][zoom]" value="%6$d" /></label></span></span>',
+            '<span class="bpic-admin-thumb" data-id="%1$d" data-focal-x="%4$d" data-focal-y="%5$d" data-zoom="%6$d"><span class="bpic-admin-thumb-preview" role="button" tabindex="0" aria-label="%10$s"><img src="%2$s" alt="" /><span class="bpic-focal-dot" aria-hidden="true"></span></span><button type="button" class="bpic-remove-image" aria-label="%3$s">&times;</button><span class="bpic-frame-controls"><label>%7$s <input type="number" min="0" max="100" step="1" class="bpic-frame-input bpic-frame-input-number" data-frame="x" name="bpic_carousel_frames[%1$d][x]" value="%4$d" /></label><label>%8$s <input type="number" min="0" max="100" step="1" class="bpic-frame-input bpic-frame-input-number" data-frame="y" name="bpic_carousel_frames[%1$d][y]" value="%5$d" /></label><label class="bpic-zoom-row">%9$s <input type="range" min="100" max="300" step="5" class="bpic-frame-input bpic-frame-input-range" data-frame="zoom" value="%6$d" /><input type="number" min="100" max="300" step="5" class="bpic-frame-input bpic-frame-input-number" data-frame="zoom" name="bpic_carousel_frames[%1$d][zoom]" value="%6$d" /></label></span></span>',
             $image_id,
             esc_url( $src ),
             esc_attr__( 'Remove image', 'brizy-product-image-carousel' ),
@@ -211,7 +214,8 @@ final class BPIC_Plugin {
             (int) $item['zoom'],
             esc_html__( 'X', 'brizy-product-image-carousel' ),
             esc_html__( 'Y', 'brizy-product-image-carousel' ),
-            esc_html__( 'Zoom', 'brizy-product-image-carousel' )
+            esc_html__( 'Zoom', 'brizy-product-image-carousel' ),
+            esc_attr__( 'Drag to choose carousel image focal point', 'brizy-product-image-carousel' )
         );
     }
 
@@ -345,6 +349,7 @@ final class BPIC_Plugin {
                 'focalXLabel' => __( 'X', 'brizy-product-image-carousel' ),
                 'focalYLabel' => __( 'Y', 'brizy-product-image-carousel' ),
                 'zoomLabel'   => __( 'Zoom', 'brizy-product-image-carousel' ),
+                'dragLabel'   => __( 'Drag to choose carousel image focal point', 'brizy-product-image-carousel' ),
             )
         );
     }

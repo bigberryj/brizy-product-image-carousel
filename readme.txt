@@ -4,7 +4,7 @@ Tags: woocommerce, brizy, product gallery, carousel, product images
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.0.5
+Stable tag: 1.0.6
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -40,6 +40,12 @@ If the GitHub repository is private, define a read-only token in `wp-config.php`
 Do not commit the token to the plugin.
 
 == Changelog ==
+
+= 1.0.6 =
+* Adds a drag/click visual crop-position preview for each carousel image in the product editor.
+* Adds a focal-point marker and rule-of-thirds grid to make the card-frame crop easier to judge.
+* Adds a zoom slider paired with the saved zoom number field.
+* Uses medium-size images for admin crop previews when available.
 
 = 1.0.5 =
 * Adds per-carousel-image focal point controls in the product editor.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.6 - 2026-08-26
+
+- Added a drag/click visual crop-position preview for each carousel image in the product editor.
+- Added a focal-point marker and rule-of-thirds grid overlay for judging the card-frame crop.
+- Added a zoom slider paired with the existing sanitized zoom number input.
+- Uses WordPress `medium` images for the admin crop preview when available, with thumbnail fallback.
+
 ## 1.0.5 - 2026-08-26
 
 - Added per-image framing controls to the product editor meta box: focal X, focal Y, and zoom.

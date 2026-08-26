@@ -1,7 +1,7 @@
 .bpic-admin-gallery {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
   margin: 10px 0;
 }
 
@@ -14,19 +14,54 @@
 }
 
 .bpic-admin-thumb-preview {
+  position: relative;
   display: block;
   width: 100%;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
   background: #f0f0f1;
   border: 1px solid #dcdcde;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.bpic-admin-thumb-preview::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(to bottom, transparent 33.333%, rgba(255, 255, 255, 0.55) 33.333%, rgba(255, 255, 255, 0.55) calc(33.333% + 1px), transparent calc(33.333% + 1px), transparent 66.666%, rgba(255, 255, 255, 0.55) 66.666%, rgba(255, 255, 255, 0.55) calc(66.666% + 1px), transparent calc(66.666% + 1px));
+  pointer-events: none;
+  z-index: 2;
+}
+
+.bpic-admin-thumb-preview::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(to right, transparent 33.333%, rgba(255, 255, 255, 0.55) 33.333%, rgba(255, 255, 255, 0.55) calc(33.333% + 1px), transparent calc(33.333% + 1px), transparent 66.666%, rgba(255, 255, 255, 0.55) 66.666%, rgba(255, 255, 255, 0.55) calc(66.666% + 1px), transparent calc(66.666% + 1px));
+  pointer-events: none;
+  z-index: 2;
 }
 
 .bpic-admin-thumb img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  display: block;
   transition: transform 120ms ease, object-position 120ms ease;
+}
+
+.bpic-focal-dot {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #2271b1;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45), 0 1px 6px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+  z-index: 3;
 }
 
 .bpic-frame-controls {
@@ -37,14 +72,22 @@
 }
 
 .bpic-frame-controls label {
-  display: flex;
+  display: grid;
+  grid-template-columns: 40px 1fr;
   align-items: center;
-  justify-content: space-between;
   gap: 6px;
+}
+
+.bpic-frame-controls .bpic-zoom-row {
+  grid-template-columns: 40px minmax(90px, 1fr) 64px;
 }
 
 .bpic-frame-controls input {
   width: 64px;
+}
+
+.bpic-frame-controls input[type='range'] {
+  width: 100%;
 }
 
 .bpic-remove-image {
