@@ -4,7 +4,7 @@ Tags: woocommerce, brizy, product gallery, carousel, product images
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.0.10
+Stable tag: 1.0.11
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -40,6 +40,10 @@ If the GitHub repository is private, define a read-only token in `wp-config.php`
 Do not commit the token to the plugin.
 
 == Changelog ==
+
+= 1.0.11 =
+* Keep header and mobile menu images static: navigation, menu thumbnails and their ancestors are never treated as product cards.
+* Preserve carousel rotation and arrows on genuine WooCommerce/Brizy product grids.
 
 = 1.0.10 =
 * Adds drag-to-reorder and move-up/down buttons to the product editor carousel image list.
