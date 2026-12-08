@@ -1,0 +1,27 @@
+const {chromium}=require(process.env.BPIC_PLAYWRIGHT || '/home/byron/.npm/_npx/a1722018f28f9df2/node_modules/playwright-core');
+const fs=require('node:fs'), assert=require('node:assert/strict'), path=require('node:path');
+const source=process.env.BPIC_SOURCE || path.join(__dirname,'../assets/js/frontend.js');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/sbin/chromium',headless:true});try{
+ const p=await b.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));
+ await p.route('https://fixture.invalid/**',r=>r.fulfill({contentType:'text/html',body:'<main></main>'}));
+ await p.goto('https://fixture.invalid/');
+ const image=c=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="${c}"/></svg>`);
+ const original=image('red'), next=image('blue');
+ const link=(id,url)=>`<a href="/product/${url}/"><img alt="" src="${original}"></a>`;
+ const cards=(cls)=>['one','two'].map((s,i)=>`<li id="${cls}${i}" class="${cls==='known'?'product':''}">${link(i,s)}</li>`).join('');
+ const menus=[['header','<header id="header">','</header>'],['nav','<nav id="nav" class="products">','</nav>'],['aria','<div id="aria" role="navigation">','</div>'],['drawer','<div id="offcanvas">','</div>'],['items','<div id="items">','</div>'],['thumbs','<div id="thumbs">','</div>']];
+ let html=menus.map(([id,start,end])=>start+'<ul>'+['one','two'].map((s,i)=>`<li class="${id==='items'?'menu-item':''} ${id==='nav'?'product':''}"><a href="/product/${s}/"><span class="${id==='thumbs'?'pmt-menu-thumb':''}"><img alt="" src="${original}"></span>Label ${i}</a></li>`).join('')+'</ul>'+end).join('');
+ html+='<main><ul class="products">'+cards('known')+'</ul><ul>'+cards('classless')+'</ul><div id="standalone">'+link(1,'three')+'</div></main>';
+ await p.setContent(html);
+ await p.evaluate(({original,next})=>{window.BPIC_DATA={settings:{animation:'fade',interval:150,loop:true,preload:false},products:{1:{url:'https://fixture.invalid/product/one/',images:[{src:next,url:next}]},2:{url:'https://fixture.invalid/product/two/',images:[{src:next,url:next}]}}};},{original,next});
+ await p.addScriptTag({content:fs.readFileSync(source,'utf8')});
+ for(const id of ['header','nav','aria','offcanvas','items','thumbs'])assert.equal(await p.locator('#'+id+' .bpic-card, #'+id+' .bpic-arrow, #'+id+' .bpic-crossfade-image').count(),0,id+' must stay static');
+ for(const id of ['known0','known1','classless0','classless1'])assert.equal(await p.locator('#'+id+'[data-bpic-ready="1"]').count(),1,id+' grid must still decorate');
+ assert.equal(await p.locator('#standalone .bpic-arrow').count(),0,'standalone exclusion');
+ await p.locator('#known0').dispatchEvent('mouseenter');await p.waitForTimeout(650);
+ assert.notEqual(await p.locator('#known0 img').first().getAttribute('src'),original,'real grid still rotates');
+ await p.locator('#header a').first().dispatchEvent('mouseenter');await p.waitForTimeout(650);
+ assert.equal(await p.locator('#header img').first().getAttribute('src'),original,'menu image remains selected source');
+ assert.deepEqual(errors,[]);
+ console.log('PASS: 6 navigation surfaces static; 4 known/classless cards enhanced; standalone excluded; grid hover rotates; menu hover unchanged; no JS errors');
+}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});

@@ -57,12 +57,20 @@
     return !!byUrl[normalized] || /\/product\//i.test(normalized);
   }
 
+  // Navigation can contain many product-linked images without being a grid.
+  // Exclude it before repeated-card detection, including the mobile drawer.
+  var nonCardSelector = 'header, nav, [role="navigation"], #offcanvas, .ct-header, .ct-panel, .menu-item, .pmt-menu-thumb';
+
+  function isNavigationSurface(element) {
+    return !!(element && element.closest && element.closest(nonCardSelector));
+  }
+
   function productLinksIn(element) {
     if (!element || !element.querySelectorAll) {
       return [];
     }
     return Array.prototype.slice.call(element.querySelectorAll(settings.linkSelector || 'a[href]')).filter(function (link) {
-      return isProductHref(link.getAttribute('href') || '') && !!link.querySelector(settings.imageSelector || 'img');
+      return !isNavigationSurface(link) && isProductHref(link.getAttribute('href') || '') && !!link.querySelector(settings.imageSelector || 'img');
     });
   }
 
@@ -111,14 +119,14 @@
   }
 
   function isProductGridContext(element) {
-    if (!element || !element.closest) {
+    if (!element || !element.closest || isNavigationSurface(element)) {
       return false;
     }
     return !!element.closest('ul.products, .products, .woocommerce ul.products, .brz-woo-products, .brz-woo-products__grid, [class*="brz-woo-products"], [class*="brz-woo"]') || hasRepeatedProductCardContext(element);
   }
 
   function isLikelyProductCard(card) {
-    if (!card || !card.matches) {
+    if (!card || !card.matches || isNavigationSurface(card) || card.querySelector(nonCardSelector)) {
       return false;
     }
     if (card.matches('a, img, picture, source')) {
@@ -316,7 +324,7 @@
   }
 
   function decorate(card, product) {
-    if (card.dataset.bpicReady === '1') {
+    if (isNavigationSurface(card) || card.querySelector(nonCardSelector) || card.dataset.bpicReady === '1') {
       return;
     }
 

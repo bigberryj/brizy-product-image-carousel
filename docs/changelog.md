@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.11 - 2026-12-07
+
+- Exclude headers, navigation landmarks, menu items, mobile drawers and static menu thumbnails before carousel discovery, repeated-card detection and decoration.
+- Ignore navigation product-image links when counting repeated product cards; never decorate an ancestor containing navigation.
+- Preserve known WooCommerce/Brizy grids and classless repeated-card detection. No menu images, URLs, settings or product metadata changed.
+- Retain Chromium regressions for navigation exclusions, positive grid behavior and real desktop/phone hover verification.
+
 ## 1.0.10 - 2026-08-26
 
 - Adds drag-to-reorder and move-up/down buttons to the product editor carousel image list.
